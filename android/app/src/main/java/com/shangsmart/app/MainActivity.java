@@ -44,7 +44,17 @@ public class MainActivity extends Activity {
                 WindowManager.LayoutParams.FLAG_FULLSCREEN
         );
 
+        // 高刷新率：请求最高刷新率模式（90/120Hz 屏不锁 60）
+        try {
+            android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
+            float best = 60f; int bestId = 0;
+            for (android.view.Display.Mode m : getWindowManager().getDefaultDisplay().getSupportedModes()) {
+                if (m.getRefreshRate() > best) { best = m.getRefreshRate(); bestId = m.getModeId(); }
+            }
+            if (bestId != 0) { lp.preferredDisplayModeId = bestId; getWindow().setAttributes(lp); }
+        } catch (Exception ignored) {}
         webView = new WebView(this);
+        webView.setLayerType(android.view.View.LAYER_TYPE_HARDWARE, null);
         webView.setBackgroundColor(0xFF000000);
         setContentView(webView);
 
