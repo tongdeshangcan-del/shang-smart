@@ -1,3 +1,4 @@
+ontent = str(e.content != null ? e.content
                      : e.value != null ? e.value
                      : e.entry != null ? e.entry : '');
 
@@ -1181,7 +1182,7 @@
       const host=document.createElement('div');wrap.appendChild(host);msgs.appendChild(wrap);
       const disp=store.card?ENG.applyRegex(store.card.regex,body,'display'):body;
       const r=ENG.createStreamRenderer(host);
-      let i=0; const step=()=>{ if(i<disp.length){ r.push(disp.slice(i,i+6)); i+=6; msgs.scrollTop=msgs.scrollHeight; setTimeout(step,16);} else r.end(); };
+      let i=0; const step=()=>{ if(i<disp.length){ r.push(disp.slice(i,i+6)); i+=6; msgs.scrollTop=msgs.scrollHeight; requestAnimationFrame(step);} else r.end(); };
       step();
     }
     function refreshPromptSheet(p,scan){
