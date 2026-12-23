@@ -1,4 +1,5 @@
-gemini-2.5-pro</small></div>
+        <span class="sdot on"></span>
+          <div class="nm"><b>Gemini 中转</b><small>已配置 · gemini-2.5-pro</small></div>
           <button class="testbtn" data-provider="Gemini 中转">测试连接</button>
         </div>
         <div class="api">
@@ -953,4 +954,4 @@ User: 一桩旧账。有人托我来问问，十二年前那批货去了哪。
                        : ext.recursive != null ? ext.recursive
                        : (ext.prevent_recursion === false));
     const comment = str(e.comment || e.name || e.memo || '');
-    const content = str(e.content != null ? e.content
+    const c
