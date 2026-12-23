@@ -37,7 +37,7 @@ OUTPUT_APK="shang-smart.apk"
 rm -rf "$OUT_DIR"
 mkdir -p "$ASSETS_DIR" "$GEN_DIR" "$CLASSES_DIR" "$DEX_DIR"
 
-cp ../core/index.html "$ASSETS_DIR/index.html"
+cat ../core/index.html.part1 ../core/index.html.part2 ../core/index.html.part3 > "$ASSETS_DIR/index.html"
 
 "$BUILD_TOOLS/aapt2" compile \
   --dir "$RES_DIR" \
