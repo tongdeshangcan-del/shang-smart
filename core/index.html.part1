@@ -1,0 +1,2053 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#FFFFFF">
+<title>酒馆</title>
+<style>
+/* ============ tokens ============ */
+:root{
+  --accent:#5B7A99;
+  --accent-ink:#FFFFFF;
+  --accent-soft:rgba(91,122,153,.14);
+
+  --bg:#FFFFFF;
+  --bg-group:#F7F7F7;
+  --card:#FFFFFF;
+
+  --text:#12171D;
+  --text-2:#6B7480;
+  --text-3:#9AA3AE;
+
+  --line:rgba(0,0,0,.09);
+  --line-strong:rgba(0,0,0,.16);
+  --press:rgba(0,0,0,.045);
+
+  --bubble-in:#F1F3F6;
+  --bubble-out:#5B7A99;
+
+  --overlay:rgba(10,14,20,.42);
+  --shadow:0 8px 32px rgba(10,14,20,.16);
+
+  --pad:20px;
+  --r:16px;
+  --dur:240ms;
+  --ease:cubic-bezier(.22,.61,.36,1);
+  --tabbar-h:56px;
+}
+[data-theme="dark"]{
+  --bg:#11151A;
+  --bg-group:#1A1F26;
+  --card:#161B21;
+
+  --text:#EEF2F6;
+  --text-2:#98A2AE;
+  --text-3:#6B7480;
+
+  --line:rgba(255,255,255,.09);
+  --line-strong:rgba(255,255,255,.18);
+  --press:rgba(255,255,255,.06);
+
+  --bubble-in:#212831;
+  --overlay:rgba(0,0,0,.62);
+  --shadow:0 8px 32px rgba(0,0,0,.5);
+  --accent-soft:rgba(91,122,153,.26);
+}
+
+/* ============ reset ============ */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",Arial,sans-serif;
+  font-size:15px;
+  line-height:1.45;
+  color:var(--text);
+  background:var(--bg);
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;}
+input,textarea{font:inherit;color:inherit;}
+h1,h2,h3,p{margin:0;}
+[hidden]{display:none !important;}
+
+/* ============ app shell ============ */
+.app{
+  position:relative;
+  width:100%;
+  max-width:480px;
+  margin:0 auto;
+  height:100dvh;
+  overflow:hidden;
+  background:var(--bg);
+  isolation:isolate;
+}
+
+/* ============ pages ============ */
+.pages{
+  position:absolute;
+  top:0;left:0;right:0;
+  bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  overflow:hidden;
+}
+.page{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  background:var(--bg);
+  opacity:0;
+  visibility:hidden;
+  transform:translateY(6px);
+  transition:opacity var(--dur) var(--ease),
+             transform var(--dur) var(--ease),
+             visibility var(--dur) var(--ease);
+}
+.page.is-active{opacity:1;visibility:visible;transform:none;}
+
+.page-head{
+  flex:0 0 auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:calc(env(safe-area-inset-top) + 10px) var(--pad) 6px;
+  min-height:54px;
+}
+.page-title{
+  font-size:22px;
+  font-weight:600;
+  letter-spacing:-.01em;
+  line-height:1.2;
+}
+.page-scroll{
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+  padding:4px var(--pad) 28px;
+}
+
+/* ============ search ============ */
+.search-wrap{padding:4px var(--pad) 14px;flex:0 0 auto;}
+.search-box{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  height:44px;
+  padding:0 12px;
+  border-radius:12px;
+  background:var(--bg-group);
+  color:var(--text-3);
+}
+.search-box svg{flex:0 0 auto;}
+.search-box input{
+  flex:1;
+  min-width:0;
+  border:0;
+  background:none;
+  outline:none;
+  font-size:15px;
+  color:var(--text);
+}
+.search-box input::placeholder{color:var(--text-3);}
+.search-box input::-webkit-search-cancel-button{display:none;}
+
+/* ============ icons / buttons ============ */
+.icon-btn{
+  width:44px;height:44px;
+  flex:0 0 auto;
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--text-2);
+  transition:background var(--dur) var(--ease), transform var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.icon-btn:active{background:var(--bg-group);transform:scale(.94);}
+
+.btn{
+  min-height:48px;
+  border-radius:14px;
+  padding:0 20px;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  font-size:15px;font-weight:500;
+  transition:transform var(--dur) var(--ease), opacity var(--dur) var(--ease);
+}
+.btn:active{transform:scale(.98);}
+.btn-primary{background:var(--accent);color:var(--accent-ink);}
+.btn-ghost{background:var(--bg-group);color:var(--text);}
+.btn-block{width:100%;}
+
+/* ============ groups & cards ============ */
+.group{margin-bottom:32px;}
+.group-label{
+  font-size:13px;
+  font-weight:500;
+  color:var(--text-3);
+  padding:0 4px 8px;
+}
+.card{
+  background:var(--bg-group);
+  border-radius:var(--r);
+  overflow:hidden;
+}
+
+/* ============ rows ============ */
+.row{
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  padding:0 16px;
+  min-height:52px;
+  text-align:left;
+  color:var(--text);
+  transition:background var(--dur) var(--ease);
+}
+.row:active{background:var(--press);}
+.row + .row::before{
+  content:"";
+  position:absolute;
+  top:0;left:var(--row-indent,16px);right:0;
+  height:1px;
+  background:var(--line);
+  transform:scaleY(.5);
+  transform-origin:top;
+}
+
+.chat-row{
+  --row-indent:82px;
+  height:72px;
+  gap:12px;
+  padding:0 16px;
+}
+.world-row{--row-indent:16px;min-height:60px;}
+.setting-row{--row-indent:16px;min-height:52px;font-size:15px;}
+
+.row-title{
+  flex:1;
+  min-width:0;
+  font-size:15px;
+  font-weight:400;
+  color:var(--text);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.row-value{
+  flex:0 0 auto;
+  font-size:14px;
+  color:var(--text-3);
+  white-space:nowrap;
+}
+
+.chev{
+  flex:0 0 auto;
+  width:8px;height:8px;
+  border-right:1.6px solid var(--text-3);
+  border-bottom:1.6px solid var(--text-3);
+  transform:rotate(-45deg);
+  border-radius:1px;
+  opacity:.85;
+}
+
+/* ============ avatar ============ */
+.avatar{
+  flex:0 0 auto;
+  width:54px;height:54px;
+  border-radius:50%;
+  overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--accent-soft);
+  color:var(--accent);
+  font-size:18px;font-weight:600;
+  letter-spacing:.02em;
+}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block;}
+.avatar.sm{width:36px;height:36px;font-size:14px;}
+
+/* ============ chat list row text ============ */
+.row-main{
+  flex:1;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+}
+.row-top{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:8px;
+}
+.row-name{
+  font-size:16px;
+  font-weight:500;
+  color:var(--text);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.row-time{
+  flex:0 0 auto;
+  font-size:12px;
+  color:var(--text-3);
+  font-variant-numeric:tabular-nums;
+}
+.row-bottom{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.row-preview{
+  font-size:14px;
+  color:var(--text-2);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.badge{
+  flex:0 0 auto;
+  min-width:20px;height:20px;
+  padding:0 6px;
+  border-radius:10px;
+  background:var(--accent);
+  color:var(--accent-ink);
+  font-size:11px;font-weight:600;
+  display:flex;align-items:center;justify-content:center;
+  font-variant-numeric:tabular-nums;
+}
+
+/* ============ switch ============ */
+.switch{
+  position:relative;
+  flex:0 0 auto;
+  min-height:44px;
+  display:inline-flex;
+  align-items:center;
+}
+.switch input{
+  position:absolute;
+  inset:0;
+  opacity:0;
+  width:100%;height:100%;
+  margin:0;
+  cursor:pointer;
+}
+.switch .track{
+  display:block;
+  width:50px;height:30px;
+  border-radius:15px;
+  background:var(--line-strong);
+  transition:background var(--dur) var(--ease);
+  position:relative;
+}
+.switch .track::after{
+  content:"";
+  position:absolute;
+  top:3px;left:3px;
+  width:24px;height:24px;
+  border-radius:50%;
+  background:#fff;
+  box-shadow:0 1px 3px rgba(0,0,0,.28);
+  transition:transform var(--dur) var(--ease);
+}
+.switch input:checked + .track{background:var(--accent);}
+.switch input:checked + .track::after{transform:translateX(20px);}
+
+/* ============ empty state ============ */
+.empty{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  padding:56px 24px;
+  text-align:center;
+}
+.empty-icon{
+  width:64px;height:64px;
+  border-radius:50%;
+  background:var(--bg-group);
+  color:var(--text-3);
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:4px;
+}
+.empty-title{font-size:16px;font-weight:500;color:var(--text-2);}
+.empty-desc{font-size:14px;line-height:1.5;color:var(--text-3);max-width:260px;}
+
+/* ============ profile card ============ */
+.profile-card{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:16px;
+  border-radius:var(--r);
+  background:var(--bg-group);
+  margin-bottom:32px;
+  transition:background var(--dur) var(--ease);
+}
+.profile-card:active{background:var(--press);}
+.profile-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;}
+.profile-name{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.profile-sub{font-size:13px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* ============ tabbar ============ */
+.tabbar{
+  position:absolute;
+  left:0;right:0;bottom:0;
+  z-index:20;
+  display:flex;
+  height:calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  padding-bottom:env(safe-area-inset-bottom);
+  background:var(--bg);
+  border-top:1px solid var(--line);
+}
+.tab{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+  font-size:11px;
+  font-weight:500;
+  color:var(--text-3);
+  transition:color var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.tab:active{transform:scale(.96);}
+.tab svg{width:22px;height:22px;}
+.tab.is-active{color:var(--accent);}
+
+/* ============ chat page ============ */
+.chatpage{
+  position:absolute;
+  inset:0;
+  z-index:30;
+  display:flex;
+  flex-direction:column;
+  background:var(--bg);
+  transform:translateX(100%);
+  opacity:0;
+  visibility:hidden;
+  transition:transform var(--dur) var(--ease),
+             opacity var(--dur) var(--ease),
+             visibility var(--dur) var(--ease);
+}
+.chatpage.is-open{transform:none;opacity:1;visibility:visible;}
+
+.chat-head{
+  flex:0 0 auto;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:calc(env(safe-area-inset-top) + 6px) 8px 6px;
+  min-height:56px;
+  background:var(--bg);
+  border-bottom:1px solid var(--line);
+}
+.chat-title{
+  flex:1;
+  min-width:0;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.chat-title-text{min-width:0;display:flex;flex-direction:column;}
+.chat-name{
+  font-size:16px;
+  font-weight:600;
+  color:var(--text);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  line-height:1.25;
+}
+.chat-sub{
+  font-size:12px;
+  color:var(--text-3);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+.msgs{
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+  padding:16px var(--pad) 8px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.day-sep{
+  align-self:center;
+  font-size:12px;
+  color:var(--text-3);
+  padding:2px 0 4px;
+}
+.msg{display:flex;max-width:84%;}
+.msg.in{align-self:flex-start;}
+.msg.out{align-self:flex-end;}
+.bubble{
+  font-size:16px;
+  line-height:1.4;
+  padding:10px 14px;
+  border-radius:16px;
+  background:var(--bubble-in);
+  color:var(--text);
+  word-break:break-word;
+  overflow-wrap:anywhere;
+  white-space:pre-wrap;
+}
+.msg.in .bubble{border-bottom-left-radius:6px;}
+.msg.out .bubble{
+  background:var(--bubble-out);
+  color:#fff;
+  border-bottom-right-radius:6px;
+}
+
+/* ============ composer ============ */
+.composer{
+  flex:0 0 auto;
+  padding:8px 12px calc(env(safe-area-inset-bottom) + 8px);
+  background:var(--bg);
+  border-top:1px solid var(--line);
+}
+.opts{
+  display:flex;
+  gap:8px;
+  padding:0 2px 8px;
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+.opts::-webkit-scrollbar{display:none;}
+.opt{
+  flex:0 0 auto;
+  height:44px;
+  padding:0 16px;
+  border-radius:22px;
+  background:var(--bg-group);
+  border:1px solid var(--line);
+  color:var(--text);
+  font-size:14px;
+  display:flex;align-items:center;
+  transition:transform var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.opt:active{transform:scale(.96);background:var(--press);}
+
+.input-row{
+  display:flex;
+  align-items:flex-end;
+  gap:8px;
+}
+#chatInput{
+  flex:1;
+  min-width:0;
+  min-height:44px;
+  max-height:120px;
+  resize:none;
+  border:0;
+  outline:none;
+  border-radius:22px;
+  background:var(--bg-group);
+  padding:11px 14px;
+  font-size:16px;
+  line-height:1.4;
+  color:var(--text);
+}
+#chatInput::placeholder{color:var(--text-3);}
+.send-btn{
+  flex:0 0 auto;
+  width:44px;height:44px;
+  border-radius:50%;
+  background:var(--accent);
+  color:var(--accent-ink);
+  display:flex;align-items:center;justify-content:center;
+  transition:transform var(--dur) var(--ease), opacity var(--dur) var(--ease);
+}
+.send-btn:active{transform:scale(.92);}
+.send-btn:disabled{opacity:.38;transform:none;}
+
+/* ============ drawers ============ */
+.drawer{
+  position:absolute;
+  top:0;bottom:0;
+  width:86%;
+  max-width:360px;
+  z-index:50;
+  display:flex;
+  flex-direction:column;
+  background:var(--bg);
+  box-shadow:var(--shadow);
+  visibility:hidden;
+  opacity:0;
+  transition:transform var(--dur) var(--ease),
+             opacity var(--dur) var(--ease),
+             visibility var(--dur) var(--ease);
+}
+.drawer-left{
+  left:0;
+  transform:translateX(-100%);
+  border-radius:0 var(--r) var(--r) 0;
+}
+.drawer-right{
+  right:0;
+  transform:translateX(100%);
+  border-radius:var(--r) 0 0 var(--r);
+}
+.drawer.is-open{transform:none;opacity:1;visibility:visible;}
+
+.drawer-head{
+  flex:0 0 auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:calc(env(safe-area-inset-top) + 10px) 8px 6px 20px;
+  min-height:56px;
+}
+.drawer-head h2{font-size:17px;font-weight:600;}
+.drawer-body{
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+  padding:4px 16px calc(env(safe-area-inset-bottom) + 24px);
+}
+.drawer-actions{padding:4px 4px 20px;}
+
+.api-host{
+  border-radius:var(--r);
+  background:var(--bg-group);
+  padding:4px 0;
+  margin-bottom:32px;
+}
+.api-host:empty{display:none;}
+
+/* ============ mask ============ */
+.mask{
+  position:absolute;
+  inset:0;
+  z-index:40;
+  background:var(--overlay);
+  opacity:0;
+  visibility:hidden;
+  transition:opacity var(--dur) var(--ease), visibility var(--dur) var(--ease);
+}
+.mask.is-open{opacity:1;visibility:visible;}
+
+/* ============ sheets ============ */
+.sheet{
+  position:absolute;
+  left:0;right:0;bottom:0;
+  z-index:60;
+  display:flex;
+  flex-direction:column;
+  max-height:84dvh;
+  background:var(--bg);
+  border-radius:20px 20px 0 0;
+  box-shadow:var(--shadow);
+  transform:translateY(100%);
+  opacity:0;
+  visibility:hidden;
+  transition:transform var(--dur) var(--ease),
+             opacity var(--dur) var(--ease),
+             visibility var(--dur) var(--ease);
+}
+.sheet.is-open{transform:none;opacity:1;visibility:visible;}
+.sheet::before{
+  content:"";
+  flex:0 0 auto;
+  width:36px;height:4px;
+  border-radius:2px;
+  background:var(--line-strong);
+  margin:8px auto 2px;
+}
+.sheet-head{
+  flex:0 0 auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:6px 8px 6px 20px;
+  min-height:52px;
+}
+.sheet-head h2{font-size:17px;font-weight:600;}
+.sheet-body{
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+  padding:4px 20px calc(env(safe-area-inset-bottom) + 24px);
+}
+
+/* ============ form fields ============ */
+.field{padding:10px 0 14px;}
+.field > label{
+  display:block;
+  font-size:13px;
+  font-weight:500;
+  color:var(--text-3);
+  margin-bottom:8px;
+}
+.field input[type="text"],
+.field input[type="password"],
+.field input[type="url"],
+.field textarea{
+  width:100%;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--bg-group);
+  padding:12px 14px;
+  font-size:15px;
+  line-height:1.45;
+  outline:none;
+  transition:border-color var(--dur) var(--ease);
+}
+.field input:focus,
+.field textarea:focus{border-color:var(--accent);}
+.field textarea{
+  min-height:112px;
+  resize:vertical;
+}
+
+/* ============ sliders ============ */
+.slider-row{
+  --row-indent:16px;
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-height:56px;
+  padding:0 16px;
+}
+.slider-row + .slider-row::before{
+  content:"";
+  position:absolute;
+  top:0;left:16px;right:0;
+  height:1px;
+  background:var(--line);
+  transform:scaleY(.5);
+  transform-origin:top;
+}
+.slider-row label{
+  flex:0 0 88px;
+  font-size:15px;
+  color:var(--text);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.slider-row input[type="range"]{
+  flex:1;
+  min-width:0;
+  height:44px;
+  accent-color:var(--accent);
+  background:transparent;
+}
+.slider-val{
+  flex:0 0 auto;
+  width:42px;
+  text-align:right;
+  font-size:13px;
+  color:var(--text-2);
+  font-variant-numeric:tabular-nums;
+}
+
+/* ============ prompt preview ============ */
+.prompt-pre{
+  margin:0;
+  padding:14px;
+  border-radius:12px;
+  background:var(--bg-group);
+  color:var(--text-2);
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:12px;
+  line-height:1.65;
+  white-space:pre-wrap;
+  word-break:break-word;
+  max-height:52dvh;
+  overflow:auto;
+}
+
+/* ============ misc ============ */
+.hint{
+  font-size:13px;
+  line-height:1.55;
+  color:var(--text-3);
+  padding:2px 4px 0;
+}
+.sheet-actions{padding-top:16px;}
+</style>
+</head>
+<body><script>window.addEventListener('error',function(e){var t=document.getElementById('rpSelfCheck');if(t){t.style.display='block';t.textContent='脚本错误：'+e.message;}});document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){var t=document.getElementById('rpSelfCheck');if(t&&!window.RPEngine){t.style.display='block';t.textContent='引擎未加载：请用系统浏览器或APK打开，文件预览器不运行脚本';}},600);});</script><div id="rpSelfCheck" style="display:none;position:fixed;top:0;left:0;right:0;z-index:999;background:#b3261e;color:#fff;padding:10px 14px;font-size:13px;text-align:center"></div>
+
+<div class="app" id="app">
+
+  <!-- ============ PAGES ============ -->
+  <main class="pages" id="pages">
+
+    <!-- ---------- 对话 ---------- -->
+    <section class="page is-active" id="page-dialogs" data-page="dialogs">
+      <header class="page-head">
+        <h1 class="page-title">对话</h1>
+        <button class="icon-btn" id="newChatBtn" aria-label="新建会话">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </button>
+      </header>
+
+      <div class="search-wrap">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/>
+          </svg>
+          <input id="dialogSearch" type="search" placeholder="搜索角色或消息" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="page-scroll">
+        <div class="card" id="dialogList">
+          <button class="row chat-row" data-id="1">
+            <span class="avatar"><span>艾</span></span>
+            <span class="row-main">
+              <span class="row-top">
+                <span class="row-name">艾琳</span>
+                <span class="row-time">14:02</span>
+              </span>
+              <span class="row-bottom">
+                <span class="row-preview">雨下了一整夜，她抬起头……</span>
+                <span class="badge">2</span>
+              </span>
+            </span>
+          </button>
+
+          <button class="row chat-row" data-id="2">
+            <span class="avatar"><span>白</span></span>
+            <span class="row-main">
+              <span class="row-top">
+                <span class="row-name">白塔档案</span>
+                <span class="row-time">昨天</span>
+              </span>
+              <span class="row-bottom">
+                <span class="row-preview">已保存 12 条世界书条目</span>
+              </span>
+            </span>
+          </button>
+
+          <button class="row chat-row" data-id="3">
+            <span class="avatar"><span>旅</span></span>
+            <span class="row-main">
+              <span class="row-top">
+                <span class="row-name">旅人</span>
+                <span class="row-time">周一</span>
+              </span>
+              <span class="row-bottom">
+                <span class="row-preview">（没有回复）</span>
+              </span>
+            </span>
+          </button>
+        </div>
+
+        <div class="empty" id="dialogEmpty" hidden>
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+              <path d="M20 13.5A2.5 2.5 0 0117.5 16H10l-4.5 3.5V16H6.5A2.5 2.5 0 014 13.5v-7A2.5 2.5 0 016.5 4h11A2.5 2.5 0 0120 6.5v7z"/>
+            </svg>
+          </div>
+          <p class="empty-title">还没有会话</p>
+          <p class="empty-desc">从角色卡开始一段新的对话，会话只是角色打开的一扇门。</p>
+          <button class="btn btn-primary" id="emptyNewChatBtn" style="margin-top:8px;padding:0 28px;">新建会话</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- 世界书 ---------- -->
+    <section class="page" id="page-world" data-page="world">
+      <header class="page-head">
+        <h1 class="page-title">世界书</h1>
+        <button class="icon-btn" id="worldAddBtn" aria-label="新建条目">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </button>
+      </header>
+
+      <div class="search-wrap">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/>
+          </svg>
+          <input id="worldSearch" type="search" placeholder="搜索关键词或条目" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="page-scroll">
+        <div class="group">
+          <div class="group-label">条目</div>
+          <div class="card" id="worldList">
+            <button class="row world-row" data-id="w1">
+              <span class="row-main">
+                <span class="row-top">
+                  <span class="row-name">白塔 · 地理</span>
+                </span>
+                <span class="row-bottom">
+                  <span class="row-preview">关键词：白塔, 北境, 冰原</span>
+                </span>
+              </span>
+              <label class="switch" aria-label="启用条目">
+                <input type="checkbox" checked>
+                <span class="track"></span>
+              </label>
+            </button>
+
+            <button class="row world-row" data-id="w2">
+              <span class="row-main">
+                <span class="row-top">
+                  <span class="row-name">艾琳 · 人物关系</span>
+                </span>
+                <span class="row-bottom">
+                  <span class="row-preview">关键词：艾琳, 妹妹, 旧宅</span>
+                </span>
+              </span>
+              <label class="switch" aria-label="启用条目">
+                <input type="checkbox">
+                <span class="track"></span>
+              </label>
+            </button>
+          </div>
+        </div>
+
+        <p class="hint">条目仅在命中关键词时注入上下文，不会常驻占用 token。</p>
+      </div>
+    </section>
+
+    <!-- ---------- 预设 ---------- -->
+    <section class="page" id="page-preset" data-page="preset">
+      <header class="page-head">
+        <h1 class="page-title">预设</h1>
+        <button class="icon-btn" id="presetAddBtn" aria-label="导入预设">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </button>
+      </header>
+
+      <div class="search-wrap">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/>
+          </svg>
+          <input id="presetSearch" type="search" placeholder="搜索预设" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="page-scroll">
+        <div class="group">
+          <div class="group-label">我的预设</div>
+          <div class="card" id="presetList">
+            <button class="row setting-row" data-id="p1">
+              <span class="row-title">默认预设</span>
+              <span class="row-value">当前</span>
+              <i class="chev"></i>
+            </button>
+            <button class="row setting-row" data-id="p2">
+              <span class="row-title">创意写作</span>
+              <i class="chev"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="group-label">全局正则</div>
+          <div class="card" id="globalRegexList">
+            <button class="row setting-row" data-id="r1">
+              <span class="row-title">去除思维链标签</span>
+              <span class="row-value">启用</span>
+              <i class="chev"></i>
+            </button>
+          </div>
+        </div>
+
+        <p class="hint">全局正则对所有会话生效，可用于清洗模型输出。</p>
+      </div>
+    </section>
+
+    <!-- ---------- 我的 ---------- -->
+    <section class="page" id="page-me" data-page="me">
+      <header class="page-head">
+        <h1 class="page-title">我的</h1>
+        <button class="icon-btn" id="themeToggle" aria-label="切换主题">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4.2"/>
+            <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/>
+          </svg>
+        </button>
+      </header>
+
+      <div class="page-scroll">
+        <button class="profile-card" id="profileCard">
+          <span class="avatar" id="meAvatar"><span>我</span></span>
+          <span class="profile-main">
+            <span class="profile-name" id="meName">未命名用户</span>
+            <span class="profile-sub">本地优先 · BYOK</span>
+          </span>
+          <i class="chev"></i>
+        </button>
+
+        <div class="group">
+          <div class="group-label">连接与配置</div>
+          <div class="card">
+            <button class="row setting-row" id="apiEntry">
+              <span class="row-title">API 设置</span>
+              <span class="row-value" id="apiEntryValue">未配置</span>
+              <i class="chev"></i>
+            </button>
+            <button class="row setting-row" id="paramEntry">
+              <span class="row-title">生成参数</span>
+              <span class="row-value" id="paramEntryValue">默认</span>
+              <i class="chev"></i>
+            </button>
+            <button class="row setting-row" id="personaEntry">
+              <span class="row-title">我的角色卡</span>
+              <i class="chev"></i>
+            </button>
+            <button class="row setting-row" id="backupEntry">
+              <span class="row-title">备份与恢复</span>
+              <i class="chev"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="group-label">工具与安全</div>
+          <div class="card">
+            <div class="row setting-row">
+              <span class="row-title">导入角色卡不执行脚本</span>
+              <label class="switch" aria-label="导入角色卡不执行脚本">
+                <input type="checkbox" id="swNoScript" checked>
+                <span class="track"></span>
+              </label>
+            </div>
+            <div class="row setting-row">
+              <span class="row-title">仅本地存储会话</span>
+              <label class="switch" aria-label="仅本地存储会话">
+                <input type="checkbox" id="swLocalOnly" checked>
+                <span class="track"></span>
+              </label>
+            </div>
+            <div class="row setting-row">
+              <span class="row-title">发送前二次确认</span>
+              <label class="switch" aria-label="发送前二次确认">
+                <input type="checkbox" id="swConfirmSend">
+                <span class="track"></span>
+              </label>
+            </div>
+          </div>
+          <p class="hint" style="padding-top:10px;">角色卡与预设均为本地文件，密钥只保存在本机。</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============ TABBAR ============ -->
+  <nav class="tabbar" id="tabbar" role="tablist">
+    <button class="tab is-active" data-tab="dialogs" role="tab" aria-selected="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M20 13.5A2.5 2.5 0 0117.5 16H10l-4.5 3.5V16H6.5A2.5 2.5 0 014 13.5v-7A2.5 2.5 0 016.5 4h11A2.5 2.5 0 0120 6.5v7z"/>
+      </svg>
+      <span>对话</span>
+    </button>
+
+    <button class="tab" data-tab="world" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M4 5a2 2 0 012-2h12v16H6a2 2 0 00-2 2V5z"/>
+        <path d="M4 19a2 2 0 012-2h12"/>
+      </svg>
+      <span>世界书</span>
+    </button>
+
+    <button class="tab" data-tab="preset" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="M4 7h8M18 7h2M4 12h3M12 12h8M4 17h11M20 17h0"/>
+        <circle cx="15" cy="7" r="2"/>
+        <circle cx="10" cy="12" r="2"/>
+        <circle cx="18" cy="17" r="2"/>
+      </svg>
+      <span>预设</span>
+    </button>
+
+    <button class="tab" data-tab="me" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="8" r="4"/>
+        <path d="M4 20a8 8 0 0116 0"/>
+      </svg>
+      <span>我的</span>
+    </button>
+  </nav>
+
+  <!-- ============ CHAT PAGE ============ -->
+  <section class="chatpage" id="chatpage" aria-hidden="true">
+    <header class="chat-head">
+      <button class="icon-btn" id="chatBack" aria-label="返回">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 5l-7 7 7 7"/>
+        </svg>
+      </button>
+
+      <div class="chat-title">
+        <span class="avatar sm" id="chatAvatar"><span>艾</span></span>
+        <span class="chat-title-text">
+          <span class="chat-name" id="chatName">角色名</span>
+          <span class="chat-sub" id="chatSub">本地 · 默认预设</span>
+        </span>
+      </div>
+
+      <button class="icon-btn" id="chatMenuBtn" aria-label="更多">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+          <circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/>
+        </svg>
+      </button>
+    </header>
+
+    <div class="msgs" id="msgs">
+      <div class="day-sep">今天 14:02</div>
+
+      <div class="msg in">
+        <div class="bubble">雨下了一整夜。你推开门的时候，她正靠在窗边，指尖停在书页上，没有回头。</div>
+      </div>
+
+      <div class="msg out">
+        <div class="bubble">我该说点什么？</div>
+      </div>
+
+      <div class="msg in">
+        <div class="bubble">她把书合上，声音很轻：“你终于来了。”</div>
+      </div>
+    </div>
+
+    <div class="composer">
+      <div class="opts" id="opts" role="group" aria-label="选项">
+        <button class="opt" data-opt="1">选项 1</button>
+        <button class="opt" data-opt="2">选项 2</button>
+        <button class="opt" data-opt="3">选项 3</button>
+        <button class="opt" data-opt="4">选项 4</button>
+      </div>
+
+      <div class="input-row">
+        <button class="icon-btn" id="plusBtn" aria-label="更多操作">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </button>
+
+        <textarea id="chatInput" rows="1" placeholder="发送消息…" autocomplete="off"></textarea>
+
+        <button class="send-btn" id="sendBtn" aria-label="发送">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 12l15-8-6 8 6 8-15-8z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ROLE DRAWER (left) ============ -->
+  <aside class="drawer drawer-left" id="roleDrawer" aria-hidden="true">
+    <div class="drawer-head">
+      <h2>角色</h2>
+      <button class="icon-btn" id="roleDrawerClose" aria-label="关闭">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <path d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="drawer-actions">
+        <button class="btn btn-primary btn-block" id="importCardBtn">导入角色卡</button>
+        <input type="file" id="importCardFile" accept=".json,.png,.webp" hidden>
+        <p class="hint" style="padding-top:12px;">支持 PNG / JSON，导入时不会执行其中脚本。</p>
+      </div>
+
+      <div class="group-label">我的角色</div>
+      <div class="card" id="roleList">
+        <button class="row setting-row" data-id="c1">
+          <span class="avatar sm"><span>艾</span></span>
+          <span class="row-title">艾琳</span>
+          <i class="chev"></i>
+        </button>
+        <button class="row setting-row" data-id="c2">
+          <span class="avatar sm"><span>白</span></span>
+          <span class="row-title">白塔档案</span>
+          <i class="chev"></i>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ SESSION DRAWER (right) ============ -->
+  <aside class="drawer drawer-right" id="sessionDrawer" aria-hidden="true">
+    <div class="drawer-head">
+      <h2>会话</h2>
+      <button class="icon-btn" id="sessionDrawerClose" aria-label="关闭">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <path d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="drawer-body">
+      <!-- API 设置宿主，由 JS 渲染 -->
+      <div class="api-host" id="apiDrawerHost"></div>
+
+      <div class="group">
+        <div class="group-label">预设切换</div>
+        <div class="card" id="drawerPresetList">
+          <button class="row setting-row" data-preset="default">
+            <span class="row-title">默认预设</span>
+            <span class="row-value">当前</span>
+            <i class="chev"></i>
+          </button>
+          <button class="row setting-row" data-preset="creative">
+            <span class="row-title">创意写作</span>
+            <i class="chev"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-label">调试</div>
+        <div class="card">
+          <button class="row setting-row" id="promptViewerEntry">
+            <span class="row-title">查看 Prompt</span>
+            <i class="chev"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ MASK ============ -->
+  <div class="mask" id="mask"></div>
+
+  <!-- ============ PARAM SHEET ============ -->
+  <div class="sheet" id="paramSheet" aria-hidden="true">
+    <div class="sheet-head">
+      <h2>生成参数</h2>
+      <button class="icon-btn" data-sheet-close aria-label="关闭">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <path d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="sheet-body">
+      <div class="group" style="margin-bottom:24px;">
+        <div class="card">
+          <button class="row setting-row" id="packRow">
+            <span class="row-title">预设包</span>
+            <span class="row-value" id="packRowValue">默认</span>
+            <i class="chev"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="slider-row">
+          <label for="sldTemp">温度</label>
+          <input type="range" id="sldTemp" min="0" max="2" step="0.01" value="0.85">
+          <span class="slider-val" data-for="sldTemp">0.85</span>
+        </div>
+
+        <div class="slider-row">
+          <label for="sldTopP">Top P</label>
+          <input type="range" id="sldTopP" min="0" max="1" step="0.01" value="0.95">
+          <span class="slider-val" data-for="sldTopP">0.95</span>
+        </div>
+
+        <div class="slider-row">
+          <label for="sldRepeat">重复惩罚</label>
+          <input type="range" id="sldRepeat" min="1" max="1.6" step="0.01" value="1.08">
+          <span class="slider-val" data-for="sldRepeat">1.08</span>
+        </div>
+
+        <div class="slider-row">
+          <label for="sldMax">最大长度</label>
+          <input type="range" id="sldMax" min="128" max="4096" step="64" value="1024">
+          <span class="slider-val" data-for="sldMax">1024</span>
+        </div>
+      </div>
+
+      <p class="hint" style="padding-top:14px;">参数随会话保存，切换预设不会覆盖手动调整。</p>
+    </div>
+  </div>
+
+  <!-- ============ PERSONA SHEET ============ -->
+  <div class="sheet" id="personaSheet" aria-hidden="true">
+    <div class="sheet-head">
+      <h2>我的角色卡</h2>
+      <button class="icon-btn" data-sheet-close aria-label="关闭">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <path d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="sheet-body">
+      <div class="field">
+        <label for="personaName">昵称</label>
+        <input type="text" id="personaName" placeholder="例如：旅人" autocomplete="off">
+      </div>
+
+      <div class="field">
+        <label for="personaDesc">设定</label>
+        <textarea id="personaDesc" placeholder="描述你在这个世界中的身份、性格与已知信息…"></textarea>
+      </div>
+
+      <div class="sheet-actions">
+        <button class="btn btn-primary btn-block" id="personaSaveBtn">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ PROMPT SHEET ============ -->
+  <div class="sheet" id="promptSheet" aria-hidden="true">
+    <div class="sheet-head">
+      <h2>Prompt 预览</h2>
+      <button class="icon-btn" data-sheet-close aria-label="关闭">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <path d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="sheet-body">
+      <pre class="prompt-pre" id="promptPreview"></pre>
+    </div>
+  </div>
+
+</div>
+
+<script>
+
+/* RP 引擎本体：导卡解析/世界书扫描/正则/Prompt组装/流式渲染 */
+(function (global) {
+  'use strict';
+
+  /* ---------- 通用小工具 ---------- */
+  function arr(v) {
+    if (Array.isArray(v)) return v;
+    if (v == null) return [];
+    return [v];
+  }
+  function num(v, d) {
+    if (v == null || v === '') return d;
+    const n = Number(v);
+    return Number.isFinite(n) ? n : d;
+  }
+  function str(v, d) {
+    if (v == null) return d || '';
+    return String(v);
+  }
+
+  /* ---------- 9. 粗略 token 估算 ---------- */
+  function estTokens(text) {
+    if (!text) return 0;
+    const s = String(text);
+    let cjk = 0, other = 0;
+    for (const ch of s) {
+      const c = ch.codePointAt(0);
+      if ((c >= 0x4E00 && c <= 0x9FFF) ||
+          (c >= 0x3400 && c <= 0x4DBF) ||
+          (c >= 0x3000 && c <= 0x303F) ||
+          (c >= 0xFF00 && c <= 0xFFEF) ||
+          (c >= 0xAC00 && c <= 0xD7AF) ||
+          (c >= 0xF900 && c <= 0xFAFF)) {
+        cjk++;
+      } else {
+        other++;
+      }
+    }
+    return Math.ceil(cjk + other / 4);
+  }
+
+  /* ---------- 5. 宏替换 ---------- */
+  function macro(text, ctx) {
+    if (text == null) return '';
+    const char = (ctx && ctx.char) || '';
+    const user = (ctx && ctx.user) || '';
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const time = pad(now.getHours()) + ':' + pad(now.getMinutes());
+    const date = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+    return String(text)
+      .replace(/\{\{char\}\}/gi, () => char)
+      .replace(/\{\{user\}\}/gi, () => user)
+      .replace(/\{\{time\}\}/gi, () => time)
+      .replace(/\{\{date\}\}/gi, () => date);
+  }
+
+  /* ---------- 世界书条目归一化 ---------- */
+  function normalizeEntry(e) {
+    if (!e || typeof e !== 'object') return null;
+    const ext = (e.extensions && typeof e.extensions === 'object') ? e.extensions : {};
+    const keys = arr(e.keys != null ? e.keys : e.key)
+      .filter(k => k != null && String(k).trim() !== '')
+      .map(k => String(k));
+    const secondaryKeys = arr(e.secondary_keys != null ? e.secondary_keys
+                          : e.secondaryKeys != null ? e.secondaryKeys
+                          : e.keysecondary != null ? e.keysecondary
+                          : e.keySecondary)
+      .filter(k => k != null && String(k).trim() !== '')
+      .map(k => String(k));
+
+    const constant = !!e.constant;
+    const enabled = e.enabled !== false && e.disable !== true;
+    const order = num(e.insertion_order != null ? e.insertion_order
+                   : e.order != null ? e.order
+                   : e.priority, 100);
+    const depth = num(ext.depth != null ? ext.depth : e.depth, 4);
+    const position = e.position != null ? e.position
+                    : ext.position != null ? ext.position : 'before_char';
+    const probability = num(e.probability != null ? e.probability
+                          : ext.probability, 100);
+    const rawScan = e.scan_depth != null ? e.scan_depth
+                   : ext.scan_depth != null ? ext.scan_depth : null;
+    const scanDepth = rawScan != null ? num(rawScan, 4) : null;
+    const recursive = !!(e.recursive != null ? e.recursive
+                       : ext.recursive != null ? ext.recursive
+                       : (ext.prevent_recursion === false));
+    const comment = str(e.comment || e.name || e.memo || '');
+    const content = str(e.content != null ? e.content
+                     : e.value != null ? e.value
+                     : e.entry != null ? e.entry : '');
+
+    return {
+      keys,
+      secondaryKeys,
+      content,
+      constant,
+      enabled,
+      order,
+      depth,
+      position,
+      probability,
+      scanDepth,
+      recursive,
+      comment
+    };
+  }
+
+  /* ---------- 正则脚本归一化 ---------- */
+  function normalizeRegex(s) {
+    if (!s || typeof s !== 'object') return null;
+    let placement = s.placement;
+    if (placement == null) placement = [2];
+    else if (!Array.isArray(placement)) placement = [placement];
+    placement = placement.map(Number).filter(n => Number.isFinite(n));
+
+    return {
+      findRegex: s.findRegex != null ? s.findRegex
+                : s.find_regex != null ? s.find_regex : '',
+      replaceString: s.replaceString != null ? s.replaceString
+                    : s.replace_string != null ? s.replace_string : '',
+      placement,
+      disabled: !!s.disabled,
+      markdownOnly: !!(s.markdownOnly != null ? s.markdownOnly : s.markdown_only),
+      promptOnly: !!(s.promptOnly != null ? s.promptOnly : s.prompt_only)
+    };
+  }
+
+  /* ---------- 1. 角色卡解析 ---------- */
+  function parseCard(jsonText) {
+    let raw;
+    if (typeof jsonText === 'string') {
+      try { raw = JSON.parse(jsonText); }
+      catch (e) { throw new Error('parseCard: invalid JSON'); }
+    } else {
+      raw = jsonText || {};
+    }
+    const data = (raw.data && typeof raw.data === 'object') ? raw.data : raw;
+
+    const ext = (data.extensions && typeof data.extensions === 'object')
+              ? data.extensions
+              : (raw.extensions && typeof raw.extensions === 'object') ? raw.extensions : {};
+
+    const cb = data.character_book || raw.character_book || {};
+    const wbRaw = arr(cb.entries);
+    const worldbook = wbRaw.map(normalizeEntry).filter(Boolean);
+
+    const regexRaw = arr(
+      ext.regex_scripts != null ? ext.regex_scripts :
+      data.regex_scripts != null ? data.regex_scripts :
+      raw.regex_scripts
+    );
+    const regex = regexRaw.map(normalizeRegex).filter(Boolean);
+
+    const tags = arr(data.tags != null ? data.tags : raw.tags).map(String);
+
+    return {
+      name: str(data.name != null ? data.name : raw.name),
+      description: str(data.description != null ? data.description : raw.description),
+      personality: str(data.personality != null ? data.personality : raw.personality),
+      scenario: str(data.scenario != null ? data.scenario : raw.scenario),
+      firstMes: str(data.first_mes != null ? data.first_mes
+                 : data.firstMes != null ? data.firstMes
+                 : raw.first_mes != null ? raw.first_mes : raw.firstMes),
+      altGreetings: arr(data.alternate_greetings != null ? data.alternate_greetings
+                        : data.altGreetings != null ? data.altGreetings
+                        : raw.alternate_greetings != null ? raw.alternate_greetings
+                        : raw.altGreetings).map(String),
+      mesExample: str(data.mes_example != null ? data.mes_example
+                   : data.mesExample != null ? data.mesExample
+                   : raw.mes_example != null ? raw.mes_example : raw.mesExample),
+      systemPrompt: str(data.system_prompt != null ? data.system_prompt
+                      : data.systemPrompt != null ? data.systemPrompt
+                      : raw.system_prompt != null ? raw.system_prompt : raw.systemPrompt),
+      postHistory: str(data.post_history_instructions != null ? data.post_history_instructions
+                      : data.postHistory != null ? data.postHistory
+                      : raw.post_history_instructions != null ? raw.post_history_instructions
+                      : raw.postHistory),
+      creatorNotes: str(data.creator_notes != null ? data.creator_notes
+                      : data.creatorNotes != null ? data.creatorNotes
+                      : raw.creator_notes != null ? raw.creator_notes : raw.creatorNotes),
+      tags,
+      worldbook,
+      regex,
+      extensions: ext
+    };
+  }
+
+  /* ---------- 2. 世界书扫描 ---------- */
+  function scanWorldbook(entries, historyTexts, opts) {
+    const o = opts || {};
+    const scanDepth = num(o.scanDepth, 4);
+    const budgetChars = num(o.budgetChars, 4000);
+
+    const list = arr(entries).filter(e => e && e.enabled !== false);
+    const histArr = (Array.isArray(historyTexts) ? historyTexts : [historyTexts || ''])
+      .filter(s => typeof s === 'string');
+    const recent = histArr.slice(-scanDepth).join('\n').toLowerCase();
+
+    const activated = [];
+    const seen = new Set();
+    let probe = recent;
+
+    // 蓝灯常驻
+    for (const e of list) {
+      if (e.constant && !seen.has(e)) {
+        seen.add(e);
+        activated.push(e);
+        probe += '\n' + str(e.content).toLowerCase();
+      }
+    }
+
+    // 绿灯递归触发，最多 3 轮
+    const MAX_ROUNDS = 3;
+    for (let round = 0; round < MAX_ROUNDS; round++) {
+      let added = 0;
+      for (const e of list) {
+        if (seen.has(e) || e.constant) continue;
+        const keys = e.keys || [];
+        if (!keys.length) continue;
+
+        const hitKey = keys.some(k => k && probe.indexOf(String(k).toLowerCase()) >= 0);
+        if (!hitKey) continue;
+
+        const sec = e.secondaryKeys || [];
+        if (sec.length) {
+          const hitSec = sec.some(k => k && probe.indexOf(String(k).toLowerCase()) >= 0);
+          if (!hitSec) continue;
+        }
+
+        const p = (e.probability == null ? 100 : Number(e.probability));
+        if (p < 100 && Math.random() * 100 >= p) continue;
+
+        seen.add(e);
+        activated.push(e);
+        probe += '\n' + str(e.content).toLowerCase();
+        added++;
+      }
+      if (!added) break;
+    }
+
+    activated.sort((a, b) => (a.order == null ? 100 : a.order) - (b.order == null ? 100 : b.order));
+
+    // 预算截断
+    let text = '';
+    const out = [];
+    for (const e of activated) {
+      const c = str(e.content);
+      if (!c) continue;
+      const sep = text ? '\n' : '';
+      if (text.length + sep.length + c.length > budgetChars) {
+        const remain = budgetChars - text.length - sep.length;
+        if (remain > 0) {
+          text += sep + c.slice(0, remain);
+          out.push(e);
+        }
+        break;
+      }
+      text += sep + c;
+      out.push(e);
+    }
+
+    return { activated: out, text };
+  }
+
+  /* ---------- 3. 正则应用 ---------- */
+  function parseFindRegex(findRegex) {
+    if (!findRegex) return null;
+    const s = String(findRegex);
+    const m = /^\/([\s\S]*)\/([gimsuy]*)$/.exec(s);
+    if (m) {
+      try { return new RegExp(m[1], m[2] || 'g'); }
+      catch (e) { return null; }
+    }
+    try { return new RegExp(s, 'g'); }
+    catch (e) { return null; }
+  }
+
+  function shouldRunRegex(s, phase) {
+    if (s.disabled) return false;
+    const p = arr(s.placement).map(Number);
+    const has2 = p.indexOf(2) >= 0;
+    if (phase === 'display') return s.markdownOnly || has2;
+    if (phase === 'prompt') return s.promptOnly || has2;
+    return false;
+  }
+
+  function applyRegex(scripts, text, phase) {
+    if (text == null) return '';
+    const list = arr(scripts).map(normalizeRegex).filter(Boolean);
+    let out = String(text);
+    for (const s of list) {
+      if (!shouldRunRegex(s, phase)) continue;
+      const re = parseFindRegex(s.findRegex);
+      if (!re) continue;
+      let rep = String(s.replaceString == null ? '' : s.replaceString);
+      // {{match}} -> $& 交给原生替换
+      rep = rep.replace(/\{\{match\}\}/g, '$$&');
+      try { out = out.replace(re, rep); }
+      catch (e) { /* 坏正则跳过 */ }
+    }
+    return out;
+  }
+
+  /* ---------- 4. 组装 Prompt ---------- */
+  function assemblePrompt(opts) {
+    const o = opts || {};
+    const card = o.card || {};
+    const persona = o.persona;
+    const history = arr(o.history);
+    const worldText = o.worldText || '';
+    const presetEntries = arr(o.presetEntries);
+    const authorNote = o.authorNote || '';
+    const params = o.params || {};
+
+    const charName = str(card.name, 'Assistant') || 'Assistant';
+    let userName = 'User';
+    if (typeof persona === 'string' && persona) userName = persona;
+    else if (persona && typeof persona === 'object') userName = str(persona.name, 'User') || 'User';
+
+    const m = { char: charName, user: userName };
+    const messages = [];
+
+    // 主 system
+    const sysParts = [];
+    if (card.systemPrompt && String(card.systemPrompt).trim()) {
+      sysParts.push(macro(String(card.systemPrompt), m));
+    } else {
+      sysParts.push('你正在扮演' + charName + '。请保持角色设定，自然地回应用户。');
+    }
+    if (card.description) sysParts.push(macro(String(card.description), m));
+    if (card.personality) sysParts.push('性格：' + macro(String(card.personality), m));
+    if (card.scenario) sysParts.push('场景：' + macro(String(card.scenario), m));
+    if (worldText) sysParts.push(String(worldText));
+    messages.push({ role: 'system', content: sysParts.join('\n\n') });
+
+    // preset 条目
+    const presets = presetEntries
+      .filter(e => e && e.enabled !== false)
+      .slice()
+      .sort((a, b) => num(a.order, 0) - num(b.order, 0));
+    for (const p of presets) {
+      const content = macro(str(p.content), m).trim();
+      if (!content) continue;
+      messages.push({ role: str(p.role, 'system') || 'system', content });
+    }
+
+    // history
+    const hist = history.map(h => {
+      const r = h && h.role;
+      let role = 'user';
+      if (r === 'assistant' || r === 'ai' || r === 'bot' || r === 'char' || r === 'character') role = 'assistant';
+      else if (r === 'system') role = 'system';
+      return { role, content: macro(str(h && h.content), m) };
+    });
+
+    let all = messages.concat(hist);
+
+    // authorNote 插在倒数第 2 条前
+    if (authorNote && String(authorNote).trim()) {
+      const an = { role: 'system', content: macro(String(authorNote), m) };
+      if (all.length >= 2) all.splice(all.length - 2, 0, an);
+      else all.push(an);
+    }
+
+    // postHistory 最后 system
+    if (card.postHistory && String(card.postHistory).trim()) {
+      all.push({ role: 'system', content: macro(String(card.postHistory), m) });
+    }
+
+    let charCount = 0;
+    let tokens = 0;
+    for (const msg of all) {
+      const c = msg.content || '';
+      charCount += c.length;
+      tokens += estTokens(c);
+    }
+
+    return { messages: all, charCount, estTokens: tokens };
+  }
+
+  /* ---------- 6. 流式三层渲染器 ---------- */
+  function createStreamRenderer(root) {
+    if (!root) throw new Error('createStreamRenderer: root required');
+    root.textContent = '';
+
+    const bodyLayer = document.createElement('div');
+    bodyLayer.className = 'stream-body';
+    const bubbleLayer = document.createElement('div');
+    bubbleLayer.className = 'stream-bubbles';
+    const liveLayer = document.createElement('div');
+    liveLayer.className = 'stream-live';
+
+    root.appendChild(bodyLayer);
+    root.appendChild(bubbleLayer);
+    root.appendChild(liveLayer);
+
+    let buffer = '';
+    let pos = 0;
+    let atLineStart = true;
+    let lineBuf = '';
+    let textNode = null;
+
+    let inDialogue = false;
+    let dlgName = '';
+    let dlgText = '';
+    let liveBubble = null;
+
+    function ensureTextNode() {
+      if (!textNode) {
+        textNode = document.createTextNode('');
+        bodyLayer.appendChild(textNode);
+      }
+      return textNode;
+    }
+
+    function appendBody(text) {
+      if (!text) return;
+      ensureTextNode().data += text;
+    }
+
+    function lineBreak() {
+      textNode = null;
+      bodyLayer.appendChild(document.createElement('br'));
+      atLineStart = true;
+      lineBuf = '';
+    }
+
+    function makeBubble(name, text, isLive) {
+      const el = document.createElement('div');
+      el.className = isLive ? 'dlg-bubble dlg-live' : 'dlg-bubble';
+      const nameEl = document.createElement('span');
+      nameEl.className = 'dlg-name';
+      nameEl.textContent = name;
+      const txtEl = document.createElement('span');
+      txtEl.className = 'dlg-txt';
+      txtEl.textContent = text;
+      el.appendChild(nameEl);
+      el.appendChild(txtEl);
+      return { el, nameEl, txtEl };
+    }
+
+    function process() {
+      while (pos < buffer.length) {
+        const ch = buffer[pos];
+        pos++;
+
+        if (inDialogue) {
+          if (ch === '”' || ch === '"') {
+            // 引号闭合：live 升级为正式气泡
+            inDialogue = false;
+            if (liveBubble) {
+              if (liveBubble.el.parentNode) liveBubble.el.parentNode.removeChild(liveBubble.el);
+              liveBubble = null;
+            }
+            const b = makeBubble(dlgName, dlgText, false);
+            bubbleLayer.appendChild(b.el);
+            dlgName = '';
+            dlgText = '';
+            atLineStart = false;
+            lineBuf = '';
+            continue;
+          }
+          dlgText += ch;
+          if (liveBubble) liveBubble.txtEl.textContent = dlgText;
+          continue;
+        }
+
+        if (ch === '\n') {
+          if (lineBuf) { appendBody(lineBuf); lineBuf = ''; }
+          lineBreak();
+          continue;
+        }
+
+        if (atLineStart) {
+          lineBuf += ch;
+          const m = /^([^：:\n]{1,20})[：:]\s*[“"]/.exec(lineBuf);
+          if (m) {
+            dlgName = m[1].trim();
+            dlgText = lineBuf.slice(m[0].length);
+            lineBuf = '';
+            atLineStart = false;
+            inDialogue = true;
+            liveBubble = makeBubble(dlgName, dlgText, true);
+            liveLayer.appendChild(liveBubble.el);
+            continue;
+          }
+          // 判断是否已不可能为台词
+          let impossible = false;
+          const colonIdx = lineBuf.search(/[：:]/);
+          if (colonIdx >= 0) {
+            const after = lineBuf.slice(colonIdx + 1);
+            if (after.length > 0 && !/^[“"]/.test(after)) impossible = true;
+          }
+          if (lineBuf.length > 25) impossible = true;
+          if (impossible) {
+            appendBody(lineBuf);
+            lineBuf = '';
+            atLineStart = false;
+          }
+          continue;
+        }
+
+        appendBody(ch);
+      }
+
+      if (pos > 4096) {
+        buffer = buffer.slice(pos);
+        pos = 0;
+      }
+    }
+
+    function push(delta) {
+      if (delta == null) return;
+      buffer += String(delta);
+      process();
+    }
+
+    function end() {
+      if (lineBuf) { appendBody(lineBuf); lineBuf = ''; }
+      // 未闭合台词保留在 live 层
+      buffer = '';
+      pos = 0;
+    }
+
+    return { push, end };
+  }
+
+  /* ---------- 7. 思维链分离 ---------- */
+  function splitCot(text) {
+    if (!text) return { cot: '', body: '' };
+    let cot = '';
+    let body = String(text);
+
+    body = body.replace(/<think>([\s\S]*?)<\/think>/gi, function (_, inner) {
+      cot += inner + '\n';
+      return '';
+    });
+    body = body.replace(/<思考>([\s\S]*?)<\/思考>/g, function (_, inner) {
+      cot += inner + '\n';
+      return '';
+    });
+
+    return { cot: cot.trim(), body: body.trim() };
+  }
+
+  /* ---------- 8. 参数包 ---------- */
+  const PACKS = {
+    稳定叙事: {
+      temperature: 0.7, topP: 0.9, topK: 40, minP: 0.05,
+      repeatPenalty: 1.1, freqPenalty: 0.0, presencePenalty: 0.0,
+      context: 8192, maxTokens: 1024, think: false, stream: true,
+      wbBudgetPct: 25, summaryEvery: 20
+    },
+    活泼发散: {
+      temperature: 1.0, topP: 0.95, topK: 60, minP: 0.02,
+      repeatPenalty: 1.05, freqPenalty: 0.1, presencePenalty: 0.1,
+      context: 8192, maxTokens: 1024, think: false, stream: true,
+      wbBudgetPct: 25, summaryEvery: 20
+    },
+    长文沉浸: {
+      temperature: 0.85, topP: 0.92, topK: 50, minP: 0.03,
+      repeatPenalty: 1.08, freqPenalty: 0.05, presencePenalty: 0.05,
+      context: 16384, maxTokens: 2048, think: false, stream: true,
+      wbBudgetPct: 30, summaryEvery: 30
+    },
+    省额度: {
+      temperature: 0.7, topP: 0.9, topK: 30, minP: 0.05,
+      repeatPenalty: 1.1, freqPenalty: 0.0, presencePenalty: 0.0,
+      context: 4096, maxTokens: 512, think: false, stream: true,
+      wbBudgetPct: 15, summaryEvery: 15
+    },
+    大卡兼容: {
+      temperature: 0.75, topP: 0.9, topK: 40, minP: 0.05,
+      repeatPenalty: 1.08, freqPenalty: 0.0, presencePenalty: 0.0,
+      context: 32768, maxTokens: 1536, think: false, stream: true,
+      wbBudgetPct: 20, summaryEvery: 25
+    }
+  };
+
+  /* ---------- 挂载 ---------- */
+  global.RPEngine = {
+    parseCard,
+    scanWorldbook,
+    applyRegex,
+    assemblePrompt,
+    macro,
+    createStreamRenderer,
+    splitCot,
+    estTokens,
+    PACKS
+  };
+})(typeof window !== 'undefined' ? window : this);
+
+
+</script>
+<script>
+
+
+(function(){
+  'use strict';
+
+  const LS_KEY = 'rp_engine_state_v1';
+  const DEFAULT_PARAMS = { temperature: 0.8, top_p: 0.9, max_tokens: 1024 };
+
+  const store = {
+    cards: [],
+    currentCardIdx: -1,
+    history: [],
+    api: { baseUrl: '', key: '', model: '' },
+    params: { ...DEFAULT_PARAMS }
+  };
+
+  let els = {};
+  let lastPromptMessages = [];
+  let busy = false;
+  let callbackSeq = 0;
+  const bridgeHandlers = Object.create(null);
+
+  // 安卓桥回调
+  window.__bridgeChunk = function(id, line){
+    const h = bridgeHandlers[id];
+    if(h && typeof h.chunk === 'function') h.chunk(line);
+  };
+  window.__bridgeDone = function(id, err){
+    const h = bridgeHandlers[id];
+    if(h && typeof h.done === 'function') h.done(err);
+    else delete bridgeHandlers[id];
+  };
+
+  function unwrapEl(x){
+    if(!x) return null;
+    if(x.nodeType) return x;
+    if(x.length && x[0] && x[0].nodeType) return x[0];
+    return x;
+  }
+
+  function byId(id){
+    try{
+      if(typeof window.$ === 'function'){
+        let r = window.$('#' + id);
+        if(!r) r = window.$(id);
+        r = unwrapEl(r);
+        if(r && r.nodeType) return r;
+      }
+    }catch(e){}
+    return document.getElementById(id);
+  }
+
+  function notify(msg){
+    try{
+      if(typeof window.toast === 'function'){ window.toast(msg); return; }
+    }catch(e){}
+    console.log('[toast]', msg);
+  }
+
+  function saveState(){
+    try{
+      localStorage.setItem(LS_KEY, JSON.stringify({
+        cards: store.cards,
+        currentCardIdx: store.currentCardIdx,
+        history: store.history,
+        api: store.api,
+        params: store.params
+      }));
+    }catch(e){ console.warn('保存状态失败', e); }
+  }
+
+  function loadState(){
+    try{
+      const raw = localStorage.getItem(LS_KEY);
+      if(!raw) return;
+      const o = JSON.parse(raw);
+      if(Array.isArray(o.cards)) store.cards = o.cards;
+      if(Number.isInteger(o.currentCardIdx)) store.currentCardIdx = o.currentCardIdx;
+      if(Array.isArray(o.history)) store.history = o.history;
+      if(o.api && typeof o.api === 'object'){
+        if(typeof o.api.baseUrl === 'string') store.api.baseUrl = o.api.baseUrl;
+        if(typeof o.api.key === 'string') store.api.key = o.api.key;
+        if(typeof o.api.model === 'string') store.api.model = o.api.model;
+      }
+      if(o.params && typeof o.params === 'object') store.params = { ...store.params, ...o.params };
+    }catch(e){ console.warn('恢复状态失败', e); }
+  }
+
+  function saveBridgeKey(name, value){
+    try{
+      const b = window.AndroidBridge;
+      if(b && typeof b.saveKey === 'function'){
+        b.saveKey(name, value == null ? '' : String(value));
+      }
+    }catch(e){}
+  }
+
+  function loadBridgeKeys(){
+    try{
+      const b = window.AndroidBridge;
+      if(!b || typeof b.getKey !== 'function') return;
+      const map = { api_key: 'key', api_base: 'baseUrl', api_model: 'model' };
+      Object.keys(map).forEach(function(name){
+        const prop = map[name];
+        try{
+          const v = b.getKey(name);
+          if(v && typeof v.then === 'function'){
+            v.then(function(val){
+              if(val && !store.api[prop]){
+                store.api[prop] = String(val);
+                saveState();
+                syncApiFormInputs();
+              }
+            }).catch(function(){});
+          }else if(v && !store.api[prop]){
+            store.api[prop] = String(v);
+          }
+        }catch(e){}
+      });
+    }catch(e){}
+  }
+
+  // ----
