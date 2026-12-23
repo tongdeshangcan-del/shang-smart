@@ -1,0 +1,1868 @@
+------ 角色卡工具 ----------
+  function currentCard(){
+    if(!Array.isArray(store.cards)) return null;
+    const idx = store.currentCardIdx;
+    if(idx < 0 || idx >= store.cards.length) return null;
+    return store.cards[idx] || null;
+  }
+
+  function getCardName(card){
+    if(!card) return '未命名角色';
+    const cands = [
+      card.name, card.char_name, card.character_name,
+      card.data && card.data.name,
+      card.character && card.character.name
+    ];
+    for(let i = 0; i < cands.length; i++){
+      const c = cands[i];
+      if(typeof c === 'string' && c.trim()) return c.trim();
+    }
+    return '未命名角色';
+  }
+
+  function getOpening(card){
+    if(!card) return '';
+    const cands = [
+      card.first_mes, card.firstMes, card.firstMessage,
+      card.greeting, card.opening,
+      card.data && card.data.first_mes,
+      card.data && card.data.firstMessage,
+      card.character && card.character.first_mes,
+      card.messages && card.messages[0]
+    ];
+    for(let i = 0; i < cands.length; i++){
+      const c = cands[i];
+      if(!c) continue;
+      if(typeof c === 'string') return c;
+      if(typeof c === 'object'){
+        if(typeof c.content === 'string') return c.content;
+        if(typeof c.text === 'string') return c.text;
+        if(typeof c.mes === 'string') return c.mes;
+      }
+    }
+    return '';
+  }
+
+  function getRegexList(card){
+    if(!card) return [];
+    const cands = [
+      card.regexScripts, card.regex_scripts,
+      card.regex,
+      card.data && card.data.regex_scripts,
+      card.data && card.data.extensions && card.data.extensions.regex_scripts,
+      card.extensions && card.extensions.regex_scripts,
+      card.character && card.character.extensions && card.character.extensions.regex_scripts
+    ];
+    for(let i = 0; i < cands.length; i++){
+      const c = cands[i];
+      if(!c) continue;
+      if(Array.isArray(c)) return c;
+      if(Array.isArray(c.scripts)) return c.scripts;
+      if(Array.isArray(c.regex_scripts)) return c.regex_scripts;
+      if(Array.isArray(c.list)) return c.list;
+    }
+    return [];
+  }
+
+  function getWorldbookEntries(card){
+    if(!card) return [];
+    const cands = [
+      card.worldbook, card.worldBook, card.lorebook, card.world_info, card.worldInfo,
+      card.data && card.data.world_info,
+      card.data && card.data.character_book && card.data.character_book.entries,
+      card.data && card.data.character_book,
+      card.character_book && card.character_book.entries,
+      card.character_book,
+      card.extensions && card.extensions.world_info
+    ];
+    for(let i = 0; i < cands.length; i++){
+      const c = cands[i];
+      if(!c) continue;
+      if(Array.isArray(c)) return c;
+      if(Array.isArray(c.entries)) return c.entries;
+      if(typeof c === 'object'){
+        const vals = Object.keys(c).map(function(k){ return c[k]; }).filter(function(v){ return v && typeof v === 'object'; });
+        if(vals.length) return vals;
+      }
+    }
+    return [];
+  }
+
+  function wbToText(wb){
+    if(!wb) return '';
+    if(typeof wb === 'string') return wb;
+    if(Array.isArray(wb)){
+      return wb.map(function(e){
+        if(!e) return '';
+        if(typeof e === 'string') return e;
+        const v = e.content || e.text || e.description || e.value || '';
+        return typeof v === 'string' ? v : '';
+      }).filter(Boolean).join('\n');
+    }
+    if(typeof wb === 'object'){
+      if(Array.isArray(wb.entries)) return wbToText(wb.entries);
+      return Object.keys(wb).map(function(k){
+        const e = wb[k];
+        if(!e) return '';
+        if(typeof e === 'string') return e;
+        const v = e.content || e.text || e.description || e.value || '';
+        return typeof v === 'string' ? v : '';
+      }).filter(Boolean).join('\n');
+    }
+    return '';
+  }
+
+  function applyMacros(text, card){
+    if(!text) return '';
+    const s = String(text);
+    try{
+      const eng = window.RPEngine;
+      if(eng && typeof eng.macro === 'function'){
+        const vars = {
+          char: getCardName(card),
+          user: '你',
+          card: card || {}
+        };
+        let r = eng.macro(s, vars);
+        if(typeof r === 'string') return r;
+        r = eng.macro(s, getCardName(card), '你');
+        if(typeof r === 'string') return r;
+      }
+    }catch(e){}
+    return s.replace(/\{\{char\}\}/gi, getCardName(card)).replace(/\{\{user\}\}/gi, '你');
+  }
+
+  function applyRegexSafe(text, card){
+    if(!text) return '';
+    const eng = window.RPEngine;
+    if(!eng || typeof eng.applyRegex !== 'function') return String(text);
+    const list = getRegexList(card);
+    const tries = [
+      function(){ return eng.applyRegex(list, String(text), 'display'); }
+    ];
+    for(let i = 0; i < tries.length; i++){
+      try{
+        const r = tries[i]();
+        if(typeof r === 'string') return r;
+      }catch(e){}
+    }
+    return String(text);
+  }
+
+  function scanWB(card, text){
+    if(!card) return [];
+    const eng = window.RPEngine;
+    let first = null;
+    if(eng && typeof eng.scanWorldbook === 'function'){
+      const histTexts = (store.history || []).map(function(m){ return String((m && m.content) || ''); });
+      if(text) histTexts.push(String(text));
+      const tries = [
+        function(){ return eng.scanWorldbook(getWorldbookEntries(card), histTexts); }
+      ];
+      for(let i = 0; i < tries.length; i++){
+        try{
+          const r = tries[i]();
+          if(r === undefined || r === null) continue;
+          if(first === null) first = r;
+          if(Array.isArray(r) && r.length > 0) return r;
+          if(typeof r === 'string' && r.trim()) return r;
+          if(typeof r === 'object' && !Array.isArray(r)){
+            if(Array.isArray(r.entries) && r.entries.length) return r;
+            if(Object.keys(r).length) return r;
+          }
+        }catch(e){}
+      }
+    }
+    return first !== null ? first : getWorldbookEntries(card);
+  }
+
+  function normalizeMessages(res){
+    if(!res) return null;
+    if(Array.isArray(res)){
+      const out = [];
+      for(let i = 0; i < res.length; i++){
+        const m = res[i];
+        if(m == null) continue;
+        if(typeof m === 'string'){
+          out.push({ role: 'user', content: m });
+          continue;
+        }
+        if(typeof m === 'object'){
+          const role = m.role || m.from || m.sender || 'user';
+          let content = m.content;
+          if(content == null) content = m.text != null ? m.text : (m.message != null ? m.message : (m.value != null ? m.value : ''));
+          if(Array.isArray(content)){
+            content = content.map(function(x){
+              if(typeof x === 'string') return x;
+              if(x && typeof x.text === 'string') return x.text;
+              if(x && typeof x.content === 'string') return x.content;
+              return '';
+            }).join('');
+          }
+          if(typeof content !== 'string') content = String(content);
+          out.push({ role: String(role), content: content });
+        }
+      }
+      return out.length ? out : null;
+    }
+    if(typeof res === 'string') return [{ role: 'system', content: res }];
+    if(typeof res === 'object'){
+      if(Array.isArray(res.messages)) return normalizeMessages(res.messages);
+      if(typeof res.prompt === 'string') return [{ role: 'system', content: res.prompt }];
+      if(typeof res.text === 'string') return [{ role: 'system', content: res.text }];
+    }
+    return null;
+  }
+
+  function fallbackAssemble(card, history, wb){
+    const parts = [];
+    const c = card || {};
+    const sys = c.system_prompt || c.systemPrompt || (c.data && c.data.system_prompt) || '';
+    if(sys) parts.push(String(sys));
+    const desc = c.description || (c.data && c.data.description) || (c.character && c.character.description) || '';
+    if(desc) parts.push(String(desc));
+    const pers = c.personality || (c.data && c.data.personality) || '';
+    if(pers) parts.push('性格：' + String(pers));
+    const scen = c.scenario || (c.data && c.data.scenario) || '';
+    if(scen) parts.push('场景：' + String(scen));
+    const wbText = wbToText(wb);
+    if(wbText) parts.push('世界书：\n' + wbText);
+
+    const msgs = [];
+    if(parts.length){
+      msgs.push({ role: 'system', content: applyMacros(parts.join('\n\n'), card) });
+    }
+    const list = Array.isArray(history) ? history : [];
+    for(let i = 0; i < list.length; i++){
+      const h = list[i];
+      if(h && h.role && h.content != null){
+        msgs.push({ role: String(h.role), content: String(h.content) });
+      }
+    }
+    return msgs;
+  }
+
+  function assembleMessages(card, history, wb){
+    const list = Array.isArray(history) ? history : [];
+    let lastUser = null;
+    for(let i = list.length - 1; i >= 0; i--){
+      if(list[i] && list[i].role === 'user'){ lastUser = list[i]; break; }
+    }
+    const userText = lastUser ? String(lastUser.content || '') : '';
+    const eng = window.RPEngine;
+    if(eng && typeof eng.assemblePrompt === 'function'){
+      const wbEntries = Array.isArray(wb) ? wb : (wb && Array.isArray(wb.activated) ? wb.activated : (wb && Array.isArray(wb.entries) ? wb.entries : []));
+      const worldText = (wb && typeof wb.text === 'string' && wb.text) ? wb.text : wbEntries.map(function(e){ return String((e && e.content) || ''); }).filter(Boolean).join('\n\n');
+      const anEl = byId('anInput');
+      const tries = [
+        function(){ return eng.assemblePrompt({
+          card: card, history: list, worldText: worldText,
+          authorNote: anEl ? String(anEl.value || '') : ''
+        }); }
+      ];
+      for(let i = 0; i < tries.length; i++){
+        try{
+          const res = tries[i]();
+          const norm = normalizeMessages(res);
+          if(norm && norm.length && !norm.some(function(m){ return /\[object Object\]/.test(m.content || ''); })){
+            return norm;
+          }
+        }catch(e){}
+      }
+    }
+    return fallbackAssemble(card, history, wb);
+  }
+
+  function buildPromptMessages(card, history){
+    const list = Array.isArray(history) ? history : [];
+    let lastUser = null;
+    for(let i = list.length - 1; i >= 0; i--){
+      if(list[i] && list[i].role === 'user'){ lastUser = list[i]; break; }
+    }
+    const wb = scanWB(card, lastUser ? String(lastUser.content || '') : '');
+    return assembleMessages(card, list, wb);
+  }
+
+  // ---------- 渲染工具 ----------
+  function scrollBottom(){
+    try{
+      if(els.msgs) els.msgs.scrollTop = els.msgs.scrollHeight;
+    }catch(e){}
+  }
+
+  function addBubble(role, text, opts){
+    if(!els.msgs) return null;
+    const root = document.createElement('div');
+    root.className = 'msg ' + role + (opts && opts.className ? ' ' + opts.className : '');
+    const body = document.createElement('div');
+    body.className = 'msg-body';
+    body.textContent = text == null ? '' : String(text);
+    root.appendChild(body);
+    els.msgs.appendChild(root);
+    scrollBottom();
+    return root;
+  }
+
+  function renderHistoryMessage(m){
+    if(!m || !m.role) return;
+    if(m.role === 'assistant' && m.reasoning && els.msgs){
+      const root = document.createElement('div');
+      root.className = 'msg assistant';
+      const details = document.createElement('details');
+      details.className = 'think-block';
+      const summary = document.createElement('summary');
+      summary.textContent = '思考过程';
+      const tb = document.createElement('div');
+      tb.className = 'think-body';
+      tb.textContent = m.reasoning;
+      details.appendChild(summary);
+      details.appendChild(tb);
+      const body = document.createElement('div');
+      body.className = 'msg-body';
+      body.textContent = m.content || '';
+      root.appendChild(details);
+      root.appendChild(body);
+      els.msgs.appendChild(root);
+    }else{
+      addBubble(m.role, m.content || '');
+    }
+    scrollBottom();
+  }
+
+  function renderOpening(card){
+    const opening = getOpening(card);
+    if(!opening) return;
+    let text = applyMacros(opening, card);
+    text = applyRegexSafe(text, card);
+    addBubble('assistant', text, { className: 'opening' });
+  }
+
+  function hydrateChat(){
+    if(!els.msgs) return;
+    els.msgs.textContent = '';
+    const card = currentCard();
+    if(!card) return;
+    if(store.history && store.history.length){
+      for(let i = 0; i < store.history.length; i++) renderHistoryMessage(store.history[i]);
+    }else{
+      renderOpening(card);
+    }
+    scrollBottom();
+  }
+
+  function updateChatName(){
+    if(!els.chatName) return;
+    const card = currentCard();
+    els.chatName.textContent = card ? getCardName(card) : '选择角色卡';
+  }
+
+  // 流式正文渲染器
+  function makeRenderer(root){
+    let r = null;
+    try{
+      const eng = window.RPEngine;
+      if(eng && typeof eng.createStreamRenderer === 'function'){
+        r = eng.createStreamRenderer(root);
+      }
+    }catch(e){ r = null; }
+    let raw = '';
+    function write(t){
+      if(!t) return;
+      const s = String(t);
+      if(r){
+        try{
+          if(typeof r.write === 'function'){ r.write(s); return; }
+          if(typeof r.push === 'function'){ r.push(s); return; }
+          if(typeof r.append === 'function'){ r.append(s); return; }
+          if(typeof r.feed === 'function'){ r.feed(s); return; }
+          if(typeof r.update === 'function'){ r.update(s); return; }
+          if(typeof r === 'function'){ r(s); return; }
+        }catch(e){}
+      }
+      raw += s;
+      root.textContent = raw;
+    }
+    function end(){
+      if(!r) return;
+      try{
+        if(typeof r.end === 'function') r.end();
+        else if(typeof r.finish === 'function') r.finish();
+        else if(typeof r.done === 'function') r.done();
+        else if(typeof r.flush === 'function') r.flush();
+      }catch(e){}
+    }
+    return { write: write, end: end, raw: r };
+  }
+
+  // 行内 <think> 分离
+  function createInlineThinkRouter(onThink, onBody){
+    let inThink = false;
+    let buf = '';
+    const OPEN = '<think>';
+    const CLOSE = '</think>';
+    function suffixPrefix(s, tag){
+      const max = Math.min(tag.length - 1, s.length);
+      for(let n = max; n > 0; n--){
+        if(s.slice(-n) === tag.slice(0, n)) return n;
+      }
+      return 0;
+    }
+    function processBuf(){
+      while(true){
+        if(!inThink){
+          const i = buf.indexOf(OPEN);
+          if(i >= 0){
+            if(i > 0) onBody(buf.slice(0, i));
+            buf = buf.slice(i + OPEN.length);
+            inThink = true;
+            continue;
+          }
+          const keep = suffixPrefix(buf, OPEN);
+          if(keep > 0){
+            if(buf.length > keep) onBody(buf.slice(0, -keep));
+            buf = buf.slice(-keep);
+          }else{
+            if(buf) onBody(buf);
+            buf = '';
+          }
+          break;
+        }else{
+          const i = buf.indexOf(CLOSE);
+          if(i >= 0){
+            if(i > 0) onThink(buf.slice(0, i));
+            buf = buf.slice(i + CLOSE.length);
+            inThink = false;
+            continue;
+          }
+          const keep = suffixPrefix(buf, CLOSE);
+          if(keep > 0){
+            if(buf.length > keep) onThink(buf.slice(0, -keep));
+            buf = buf.slice(-keep);
+          }else{
+            if(buf) onThink(buf);
+            buf = '';
+          }
+          break;
+        }
+      }
+    }
+    return {
+      push: function(t){
+        if(!t) return;
+        buf += String(t);
+        processBuf();
+      },
+      flush: function(){
+        if(buf){
+          if(inThink) onThink(buf);
+          else onBody(buf);
+          buf = '';
+        }
+      }
+    };
+  }
+
+  // ---------- 导入卡 ----------
+  function readBlobText(file){
+    if(file && typeof file.text === 'function') return file.text();
+    return new Promise(function(resolve, reject){
+      try{
+        const fr = new FileReader();
+        fr.onload = function(){ resolve(String(fr.result || '')); };
+        fr.onerror = function(){ reject(fr.error || new Error('读取文件失败')); };
+        fr.readAsText(file, 'utf-8');
+      }catch(e){ reject(e); }
+    });
+  }
+
+  function readBlobArrayBuffer(file){
+    if(file && typeof file.arrayBuffer === 'function') return file.arrayBuffer();
+    return new Promise(function(resolve, reject){
+      try{
+        const fr = new FileReader();
+        fr.onload = function(){ resolve(fr.result); };
+        fr.onerror = function(){ reject(fr.error || new Error('读取文件失败')); };
+        fr.readAsArrayBuffer(file);
+      }catch(e){ reject(e); }
+    });
+  }
+
+  function base64ToUtf8(b64){
+    const clean = String(b64 || '').replace(/\s+/g, '');
+    let bin;
+    try{
+      bin = atob(clean);
+    }catch(e){
+      throw new Error('Base64 解码失败');
+    }
+    const bytes = new Uint8Array(bin.length);
+    for(let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    try{
+      return new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+    }catch(e){
+      return new TextDecoder().decode(bytes);
+    }
+  }
+
+  function extractCardJsonFromPng(buffer){
+    const bytes = new Uint8Array(buffer);
+    if(bytes.length < 8) throw new Error('PNG 文件过短');
+    const sig = [137, 80, 78, 71, 13, 10, 26, 10];
+    for(let i = 0; i < 8; i++){
+      if(bytes[i] !== sig[i]) throw new Error('不是有效 PNG 文件');
+    }
+    const dv = new DataView(buffer);
+    const decoder = new TextDecoder('utf-8');
+    let offset = 8;
+    let chara = null;
+    let ccv3 = null;
+    while(offset + 8 <= bytes.length){
+      const len = dv.getUint32(offset, false);
+      const type = String.fromCharCode(bytes[offset + 4], bytes[offset + 5], bytes[offset + 6], bytes[offset + 7]);
+      const dataStart = offset + 8;
+      const dataEnd = dataStart + len;
+      if(dataEnd > bytes.length) break;
+      if(type === 'tEXt'){
+        const data = bytes.subarray(dataStart, dataEnd);
+        let nullIdx = -1;
+        for(let i = 0; i < data.length; i++){
+          if(data[i] === 0){ nullIdx = i; break; }
+        }
+        if(nullIdx >= 0){
+          const keyword = decoder.decode(data.subarray(0, nullIdx));
+          const chunkText = decoder.decode(data.subarray(nullIdx + 1));
+          if(keyword === 'chara') chara = chunkText;
+          else if(keyword === 'ccv3') ccv3 = chunkText;
+        }
+      }else if(type === 'IEND'){
+        break;
+      }
+      offset = dataEnd + 4;
+    }
+    const raw = ccv3 || chara;
+    if(!raw) return null;
+    const trimmed = raw.trim();
+    if(trimmed.charAt(0) === '{') return trimmed;
+    return base64ToUtf8(trimmed);
+  }
+
+  async function parseCardFile(file){
+    const name = String(file.name || '').toLowerCase();
+    const isPng = file.type === 'image/png' || /\.png$/.test(name);
+    if(isPng){
+      const buf = await readBlobArrayBuffer(file);
+      const jsonText = extractCardJsonFromPng(buf);
+      if(!jsonText) throw new Error('PNG 中未找到 chara/ccv3 数据');
+      let card;
+      try{
+        card = window.RPEngine.parseCard(jsonText);
+      }catch(e){
+        throw new Error('卡片解析失败：' + (e && e.message ? e.message : String(e)));
+      }
+      if(!card) throw new Error('卡片解析结果为空');
+      return card;
+    }
+    let text = await readBlobText(file);
+    text = String(text || '').trim();
+    if(!text) throw new Error('文件为空');
+    let card;
+    try{
+      card = window.RPEngine.parseCard(text);
+    }catch(e){
+      throw new Error('JSON 解析/卡片解析失败：' + (e && e.message ? e.message : String(e)));
+    }
+    if(!card) throw new Error('parseCard 返回空');
+    return card;
+  }
+
+  function renderWorldList(card){
+    const host = byId('worldList');
+    if(!host) return;
+    host.textContent = '';
+    const entries = getWorldbookEntries(card);
+    if(!entries.length){
+      const empty = document.createElement('div');
+      empty.className = 'row';
+      empty.textContent = card ? '当前卡没有世界书条目' : '导入角色卡后，这里显示它的世界书条目';
+      host.appendChild(empty);
+      return;
+    }
+    entries.forEach(function(e){
+      const row = document.createElement('div');
+      row.className = 'row';
+      const dot = document.createElement('span');
+      dot.textContent = e.constant ? '🔵 ' : '🟢 ';
+      const title = document.createElement('span');
+      const keys = Array.isArray(e.keys) && e.keys.length ? e.keys.join('、') : (e.constant ? '常驻' : '无触发词');
+      title.textContent = (e.name || e.comment || keys) + '（' + keys + '）';
+      const body = document.createElement('div');
+      body.textContent = String(e.content || '').slice(0, 120);
+      row.appendChild(dot); row.appendChild(title); row.appendChild(body);
+      host.appendChild(row);
+    });
+  }
+
+  function importParsedCard(card){
+    if(!card || typeof card !== 'object') throw new Error('卡片对象无效');
+    store.cards.push(card);
+    store.currentCardIdx = store.cards.length - 1;
+    store.history = [];
+    saveState();
+    updateChatName();
+    hydrateChat();
+    renderWorldList(card);
+    const wb = getWorldbookEntries(card);
+    const rg = getRegexList(card);
+    notify('导入成功：' + getCardName(card) + '（世界书 ' + wb.length + ' 条，正则 ' + rg.length + ' 条）');
+  }
+
+  function bindImport(){
+    const btn = els.importCardBtn;
+    const file = els.importCardFile;
+    if(!btn || !file) return;
+    btn.addEventListener('click', function(e){
+      e.preventDefault();
+      file.value = '';
+      file.click();
+    });
+    file.addEventListener('change', async function(){
+      const f = file.files && file.files[0];
+      if(!f) return;
+      try{
+        const card = await parseCardFile(f);
+        importParsedCard(card);
+      }catch(e){
+        notify('导入失败：' + (e && e.message ? e.message : String(e)));
+      }finally{
+        file.value = '';
+      }
+    });
+  }
+
+  // ---------- API 设置 ----------
+  function normBase(u){
+    let s = String(u || '').trim();
+    s = s.replace(/\/+$/, '');
+    s = s.replace(/\/chat\/completions$/i, '');
+    return s;
+  }
+
+  function findApiHost(){
+    const sels = [
+      '#apiDrawerHost', '#apiList'
+    ];
+    for(let i = 0; i < sels.length; i++){
+      const el = document.querySelector(sels[i]);
+      if(el) return el;
+    }
+    const all = document.querySelectorAll('section,main,div');
+    let best = null;
+    for(let i = 0; i < all.length; i++){
+      const el = all[i];
+      if(el.id === 'rpApiForm') continue;
+      const t = el.textContent || '';
+      if(t.length > 4000) continue;
+      if(/(API|接口)/i.test(t) && /(我的|设置)/.test(t)){
+        if(!best || t.length < best.textContent.length) best = el;
+      }
+    }
+    if(best) return best;
+    return document.body;
+  }
+
+  function setApiStatus(text, isError){
+    const el = document.getElementById('rpApiStatus');
+    if(el){
+      el.textContent = text || '';
+      el.style.color = isError ? '#ff6b6b' : '';
+    }
+  }
+
+  function syncApiFormInputs(){
+    const b = document.getElementById('rpApiBase');
+    const m = document.getElementById('rpApiModel');
+    const k = document.getElementById('rpApiKey');
+    if(b) b.value = store.api.baseUrl || '';
+    if(m) m.value = store.api.model || '';
+    if(k) k.value = store.api.key || '';
+  }
+
+  function saveApiFromForm(){
+    const b = document.getElementById('rpApiBase');
+    const m = document.getElementById('rpApiModel');
+    const k = document.getElementById('rpApiKey');
+    if(b) store.api.baseUrl = String(b.value || '').trim();
+    if(m) store.api.model = String(m.value || '').trim();
+    if(k) store.api.key = String(k.value || '');
+    saveState();
+    saveBridgeKey('api_base', store.api.baseUrl);
+    saveBridgeKey('api_model', store.api.model);
+    saveBridgeKey('api_key', store.api.key);
+    setApiStatus('已保存');
+    notify('API 设置已保存');
+  }
+
+  async function testApiConnection(){
+    const b = document.getElementById('rpApiBase');
+    const k = document.getElementById('rpApiKey');
+    const base = normBase(b ? b.value : store.api.baseUrl);
+    const key = k ? String(k.value || '') : store.api.key;
+    if(!base){
+      setApiStatus('请填写 Base URL', true);
+      notify('请填写 Base URL');
+      return;
+    }
+    setApiStatus('测试中…');
+    const ctrl = new AbortController();
+    const timer = setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 15000);
+    try{
+      const res = await fetch(base + '/models', {
+        method: 'GET',
+        headers: key ? { 'Authorization': 'Bearer ' + key } : {},
+        signal: ctrl.signal
+      });
+      const txt = await res.text();
+      if(!res.ok) throw new Error('HTTP ' + res.status + (txt ? ' ' + txt.slice(0, 160) : ''));
+      let count = '';
+      try{
+        const j = JSON.parse(txt);
+        if(j && Array.isArray(j.data)) count = '，发现 ' + j.data.length + ' 个模型';
+      }catch(e){}
+      setApiStatus('连接成功' + count);
+      notify('连接成功' + count);
+    }catch(e){
+      const msg = e && e.name === 'AbortError' ? '超时' : (e && e.message ? e.message : String(e));
+      setApiStatus('失败：' + msg, true);
+      notify('连接失败：' + msg);
+    }finally{
+      clearTimeout(timer);
+    }
+  }
+
+  function injectApiForm(){
+    if(document.getElementById('rpApiForm')) return;
+    const host = findApiHost();
+    if(!host) return;
+    const box = document.createElement('div');
+    box.id = 'rpApiForm';
+    box.className = 'rp-api-form';
+    box.innerHTML =
+      '<div class="rp-api-title">API 设置</div>' +
+      '<label>Base URL<input id="rpApiBase" type="text" placeholder="https://api.openai.com/v1" autocomplete="off"></label>' +
+      '<label>模型<input id="rpApiModel" type="text" placeholder="gpt-4o-mini" autocomplete="off"></label>' +
+      '<label>Key<input id="rpApiKey" type="password" placeholder="sk-..." autocomplete="off"></label>' +
+      '<div class="rp-api-quick">' +
+        '<button type="button" data-url="https://odyfree.spinsnow.fun/v1">中转 odyfree</button>' +
+        '<button type="button" data-url="https://integrate.api.nvidia.com/v1">英伟达</button>' +
+      '</div>' +
+      '<div class="rp-api-actions">' +
+        '<button type="button" id="rpApiSave">保存</button>' +
+        '<button type="button" id="rpApiTest">测试连接</button>' +
+        '<span id="rpApiStatus" class="rp-api-status"></span>' +
+      '</div>';
+    host.appendChild(box);
+    syncApiFormInputs();
+
+    const saveBtn = box.querySelector('#rpApiSave');
+    const testBtn = box.querySelector('#rpApiTest');
+    if(saveBtn) saveBtn.addEventListener('click', saveApiFromForm);
+    if(testBtn) testBtn.addEventListener('click', testApiConnection);
+
+    const quickBtns = box.querySelectorAll('.rp-api-quick button');
+    for(let i = 0; i < quickBtns.length; i++){
+      quickBtns[i].addEventListener('click', function(){
+        const b = document.getElementById('rpApiBase');
+        if(b) b.value = this.getAttribute('data-url') || '';
+        saveApiFromForm();
+        setApiStatus('已填入 ' + (this.textContent || ''));
+      });
+    }
+  }
+
+  // ---------- 参数包与滑杆 ----------
+  function normalizeParamKey(k){
+    const raw = String(k || '').toLowerCase();
+    const c = raw.replace(/[^a-z0-9]/g, '');
+    if(!c) return null;
+    if(c.indexOf('temp') >= 0) return 'temperature';
+    if(c === 'topp' || c.indexOf('topp') >= 0) return 'top_p';
+    if(c.indexOf('maxtoken') >= 0 || c.indexOf('maxlen') >= 0) return 'max_tokens';
+    if(c.indexOf('presence') >= 0) return 'presence_penalty';
+    if(c.indexOf('frequency') >= 0 || c.indexOf('freq') >= 0) return 'frequency_penalty';
+    if(c.indexOf('repetition') >= 0 || c.indexOf('reppen') >= 0) return 'repetition_penalty';
+    if(c === 'topk' || c.slice(-4) === 'topk') return 'top_k';
+    if(c === 'minp' || c.slice(-4) === 'minp') return 'min_p';
+    if(c === 'typicalp' || c.slice(-8) === 'typicalp') return 'typical_p';
+    if(c === 'seed') return 'seed';
+    return c;
+  }
+
+  function paramKeyFromElement(el){
+    if(!el) return null;
+    let raw = el.getAttribute('data-param') || el.getAttribute('data-key') || el.name || el.id || '';
+    if(!raw) return null;
+    raw = String(raw).trim();
+    raw = raw.replace(/^param[-_]?/i, '').replace(/^slider[-_]?/i, '');
+    if(/^p[A-Z]/.test(raw)) raw = raw.slice(1);
+    return normalizeParamKey(raw);
+  }
+
+  function findOutputFor(el){
+    if(!el || !el.parentElement) return null;
+    return el.parentElement.querySelector('output,.val,.value,.param-val');
+  }
+
+  function bindParamInputs(){
+    const sheet = els.paramSheet;
+    if(!sheet) return;
+    const inputs = sheet.querySelectorAll('input,select');
+    for(let i = 0; i < inputs.length; i++){
+      const el = inputs[i];
+      const type = String(el.type || '').toLowerCase();
+      if(type === 'checkbox' || type === 'button' || type === 'submit' || type === 'file' || type === 'hidden') continue;
+      const key = paramKeyFromElement(el);
+      if(!key) continue;
+      if(store.params[key] === undefined){
+        const n = Number(el.value);
+        if(el.value !== '' && !isNaN(n)) store.params[key] = n;
+      }else{
+        el.value = store.params[key];
+      }
+      const out = findOutputFor(el);
+      if(out) out.textContent = String(el.value);
+      const handler = function(){
+        let v = el.value;
+        const n = Number(v);
+        if(v !== '' && !isNaN(n)) v = n;
+        store.params[key] = v;
+        const o = findOutputFor(el);
+        if(o) o.textContent = String(v);
+        saveState();
+      };
+      el.addEventListener('input', handler);
+      el.addEventListener('change', handler);
+    }
+    saveState();
+  }
+
+  function syncParamInputs(){
+    const sheet = els.paramSheet;
+    if(!sheet) return;
+    const inputs = sheet.querySelectorAll('input,select');
+    for(let i = 0; i < inputs.length; i++){
+      const el = inputs[i];
+      const type = String(el.type || '').toLowerCase();
+      if(type === 'checkbox' || type === 'button' || type === 'submit' || type === 'file' || type === 'hidden') continue;
+      const key = paramKeyFromElement(el);
+      if(!key) continue;
+      if(store.params[key] !== undefined){
+        el.value = store.params[key];
+        const out = findOutputFor(el);
+        if(out) out.textContent = String(el.value);
+      }
+    }
+  }
+
+  function normalizePacks(packs){
+    if(!packs) return [];
+    if(Array.isArray(packs)){
+      return packs.map(function(p, i){
+        if(!p || typeof p === 'string') return { label: String(p || ('参数包' + (i + 1))), params: {} };
+        const label = p.name || p.title || p.label || p.id || ('参数包' + (i + 1));
+        const params = p.params || p.values || p.data || p;
+        return { label: String(label), params: params };
+      });
+    }
+    if(typeof packs === 'object'){
+      return Object.keys(packs).map(function(k){
+        const p = packs[k];
+        if(!p || typeof p === 'string') return { label: k, params: {} };
+        const label = p.name || p.title || p.label || k;
+        const params = p.params || p.values || p.data || p;
+        return { label: String(label), params: params };
+      });
+    }
+    return [];
+  }
+
+  function applyPack(pack){
+    if(!pack) return;
+    const p = pack.params || pack.values || pack.data || pack;
+    const next = { ...store.params };
+    let changed = 0;
+    if(p && typeof p === 'object'){
+      const keys = Object.keys(p);
+      for(let i = 0; i < keys.length; i++){
+        const k = keys[i];
+        const v = p[k];
+        if(/^(name|title|label|id|desc|description|icon)$/i.test(k)) continue;
+        if(typeof v !== 'number' && typeof v !== 'string') continue;
+        if(typeof v === 'string' && v.trim() === '') continue;
+        const num = Number(v);
+        if(isNaN(num)) continue;
+        const key = normalizeParamKey(k);
+        if(!key) continue;
+        next[key] = num;
+        changed++;
+      }
+    }
+    if(!changed){
+      notify('该参数包没有可套用的数值');
+      return;
+    }
+    store.params = next;
+    saveState();
+    syncParamInputs();
+    notify('已套用参数包' + (pack.label ? '：' + pack.label : ''));
+  }
+
+  function renderPacks(){
+    if(!els.packRow) return;
+    const eng = window.RPEngine;
+    const packs = normalizePacks(eng && eng.PACKS);
+    els.packRow.textContent = '';
+    for(let i = 0; i < packs.length; i++){
+      const pack = packs[i];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pack-btn';
+      btn.textContent = pack.label;
+      btn.addEventListener('click', function(){ applyPack(pack); });
+      els.packRow.appendChild(btn);
+    }
+  }
+
+  // ---------- Prompt 查看器 ----------
+  function tokenOf(text){
+    const s = text == null ? '' : String(text);
+    try{
+      const eng = window.RPEngine;
+      if(eng && typeof eng.estTokens === 'function'){
+        const n = eng.estTokens(s);
+        if(typeof n === 'number' && !isNaN(n)) return n;
+      }
+    }catch(e){}
+    return Math.ceil(s.length / 3.5);
+  }
+
+  function estimateTokens(list){
+    let total = 0;
+    for(let i = 0; i < list.length; i++){
+      const m = list[i];
+      const c = m && m.content != null ? String(m.content) : '';
+      total += tokenOf(c) + 4;
+    }
+    return total;
+  }
+
+  function refreshPromptViewer(messages){
+    if(Array.isArray(messages)) lastPromptMessages = messages;
+    const sheet = els.promptSheet || byId('promptSheet');
+    const textEl = sheet ? sheet.querySelector('.prompttext') : document.querySelector('.prompttext');
+    const badge = sheet ? sheet.querySelector('.badge') : document.querySelector('.badge');
+    const list = Array.isArray(lastPromptMessages) ? lastPromptMessages : [];
+    if(textEl){
+      if(!list.length){
+        textEl.textContent = '（暂无 Prompt）';
+      }else{
+        textEl.textContent = list.map(function(m, i){
+          const role = m && m.role ? m.role : 'user';
+          const content = m && m.content != null ? String(m.content) : '';
+          return '#' + (i + 1) + ' [' + role + ']\n' + content;
+        }).join('\n\n');
+      }
+    }
+    if(badge){
+      badge.textContent = '≈ ' + estimateTokens(list) + ' tokens / ' + list.length + ' 条';
+    }
+  }
+
+  // ---------- 聊天与 SSE ----------
+  function createSSE(onData, onDone){
+    let buf = '';
+    function handleLine(raw){
+      let line = String(raw == null ? '' : raw).replace(/\r$/, '');
+      if(!line || line.charAt(0) === ':') return;
+      if(line.indexOf('data:') === 0){
+        line = line.slice(5).trim();
+      }else if(line.indexOf('event:') === 0 || line.indexOf('id:') === 0 || line.indexOf('retry:') === 0){
+        return;
+      }
+      if(!line) return;
+      if(line === '[DONE]'){
+        if(typeof onDone === 'function') onDone();
+        return;
+      }
+      try{
+        const obj = JSON.parse(line);
+        onData(obj);
+      }catch(e){}
+    }
+    return {
+      feed: function(chunk, isLine){
+        if(isLine){
+          handleLine(chunk);
+          return;
+        }
+        buf += String(chunk == null ? '' : chunk);
+        let idx;
+        while((idx = buf.indexOf('\n')) >= 0){
+          const line = buf.slice(0, idx);
+          buf = buf.slice(idx + 1);
+          handleLine(line);
+        }
+      },
+      end: function(){
+        if(buf.trim()){
+          handleLine(buf);
+          buf = '';
+        }
+      }
+    };
+  }
+
+  function startStream(url, apiKey, body, onData, onFinish){
+    const bridge = window.AndroidBridge;
+    if(bridge && typeof bridge.postStream === 'function'){
+      const cbId = 'rp_' + Date.now().toString(36) + '_' + (++callbackSeq) + '_' + Math.random().toString(36).slice(2, 8);
+      let ended = false;
+      function cleanup(){ delete bridgeHandlers[cbId]; }
+      function end(err){
+        if(ended) return;
+        ended = true;
+        cleanup();
+        onFinish(err || null);
+      }
+      const sse = createSSE(onData, function(){ end(null); });
+      bridgeHandlers[cbId] = {
+        chunk: function(line){
+          if(ended) return;
+          try{ sse.feed(line, true); }
+          catch(e){ end(e); }
+        },
+        done: function(err){
+          if(ended){ cleanup(); return; }
+          try{ sse.end(); }catch(e){}
+          end(err ? new Error(String(err)) : null);
+        }
+      };
+      try{
+        bridge.postStream(url, apiKey, JSON.stringify(body), cbId);
+      }catch(e){
+        end(e);
+      }
+      return;
+    }
+
+    let ended = false;
+    function end(err){
+      if(ended) return;
+      ended = true;
+      onFinish(err || null);
+    }
+    (async function(){
+      const sse = createSSE(onData, function(){ end(null); });
+      try{
+        if(typeof fetch !== 'function') throw new Error('当前环境不支持 fetch');
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + apiKey
+          },
+          body: JSON.stringify(body)
+        });
+        if(!res.ok){
+          let txt = '';
+          try{ txt = await res.text(); }catch(e){}
+          throw new Error('HTTP ' + res.status + (txt ? ' ' + txt.slice(0, 300) : ''));
+        }
+        if(!res.body || typeof res.body.getReader !== 'function'){
+          const txt = await res.text();
+          sse.feed(txt, false);
+          sse.end();
+          end(null);
+          return;
+        }
+        const reader = res.body.getReader();
+        const dec = new TextDecoder('utf-8');
+        while(true){
+          const chunk = await reader.read();
+          if(chunk.done) break;
+          sse.feed(dec.decode(chunk.value, { stream: true }), false);
+          if(ended) break;
+        }
+        if(!ended){
+          sse.feed(dec.decode(), false);
+          sse.end();
+          end(null);
+        }
+      }catch(e){
+        end(e);
+      }
+    })();
+  }
+
+  function buildParamsBody(){
+    const p = store.params || {};
+    function numOr(v, d){
+      const n = Number(v);
+      return isNaN(n) ? d : n;
+    }
+    const body = {
+      model: store.api.model,
+      messages: lastPromptMessages,
+      temperature: numOr(p.temperature, 0.8),
+      top_p: numOr(p.top_p, 0.9),
+      max_tokens: Math.max(1, Math.floor(numOr(p.max_tokens, 1024))),
+      stream: true
+    };
+    const extra = ['presence_penalty', 'frequency_penalty', 'repetition_penalty', 'top_k', 'min_p', 'typical_p', 'seed'];
+    for(let i = 0; i < extra.length; i++){
+      const k = extra[i];
+      if(p[k] !== undefined && p[k] !== '' && !isNaN(Number(p[k]))) body[k] = Number(p[k]);
+    }
+    return body;
+  }
+
+  function setSendDisabled(v){
+    if(els.sendBtn) els.sendBtn.disabled = !!v;
+  }
+
+  function removeErrorBubbles(){
+    if(!els.msgs) return;
+    const nodes = els.msgs.querySelectorAll('.msg.error, .rp-error');
+    for(let i = 0; i < nodes.length; i++){
+      try{ nodes[i].remove(); }catch(e){}
+    }
+  }
+
+  function showError(err, retry){
+    const msg = err && err.message ? err.message : String(err);
+    notify('请求失败：' + msg);
+    if(!els.msgs) return;
+    const box = document.createElement('div');
+    box.className = 'msg error';
+    const body = document.createElement('div');
+    body.className = 'msg-body';
+    body.textContent = '请求失败：' + msg;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'retry-btn';
+    btn.textContent = '重试';
+    btn.addEventListener('click', function(){
+      try{ box.remove(); }catch(e){}
+      if(typeof retry === 'function') retry();
+    });
+    box.appendChild(body);
+    box.appendChild(btn);
+    els.msgs.appendChild(box);
+    scrollBottom();
+  }
+
+  function createAssistantMessage(){
+    const root = document.createElement('div');
+    root.className = 'msg assistant';
+    const details = document.createElement('details');
+    details.className = 'think-block';
+    details.style.display = 'none';
+    const summary = document.createElement('summary');
+    summary.textContent = '思考中…';
+    const thinkBody = document.createElement('div');
+    thinkBody.className = 'think-body';
+    details.appendChild(summary);
+    details.appendChild(thinkBody);
+    const streamRoot = document.createElement('div');
+    streamRoot.className = 'msg-body';
+    root.appendChild(details);
+    root.appendChild(streamRoot);
+    if(els.msgs) els.msgs.appendChild(root);
+    scrollBottom();
+    const renderer = makeRenderer(streamRoot);
+    return { root: root, details: details, summary: summary, thinkBody: thinkBody, streamRoot: streamRoot, renderer: renderer };
+  }
+
+  function requestReply(){
+    if(busy) return;
+    if(!store.api.key || !String(store.api.key).trim()){
+      notify('请先在「我的」- API 设置中填写 Key');
+      return;
+    }
+    if(!store.api.baseUrl || !store.api.model){
+      notify('请先在 API 设置中填写 Base URL 和模型名');
+      return;
+    }
+
+    const card = currentCard();
+    const messages = buildPromptMessages(card, store.history);
+    lastPromptMessages = messages;
+    refreshPromptViewer(messages);
+
+    busy = true;
+    setSendDisabled(true);
+    removeErrorBubbles();
+
+    const view = createAssistantMessage();
+    let reasoningAcc = '';
+    let contentAcc = '';
+    let thinkStarted = false;
+
+    function addThink(t){
+      if(!t) return;
+      if(!thinkStarted){
+        thinkStarted = true;
+        view.details.style.display = '';
+        view.details.open = true;
+      }
+      view.thinkBody.textContent += String(t);
+      scrollBottom();
+    }
+
+    function addBody(t){
+      if(!t) return;
+      const s = String(t);
+      contentAcc += s;
+      view.renderer.write(s);
+      scrollBottom();
+    }
+
+    const inline = createInlineThinkRouter(
+      function(t){ reasoningAcc += t; addThink(t); },
+      function(t){ addBody(t); }
+    );
+
+    let finished = false;
+    function finish(err){
+      if(finished) return;
+      finished = true;
+      try{ inline.flush(); }catch(e){}
+      try{ view.renderer.end(); }catch(e){}
+
+      busy = false;
+      setSendDisabled(false);
+
+      if(err){
+        try{ if(view.root && view.root.parentNode) view.root.parentNode.removeChild(view.root); }catch(e){}
+        showError(err, function(){ requestReply(); });
+        return;
+      }
+
+      if(thinkStarted){
+        view.summary.textContent = '思考过程';
+        view.details.style.display = '';
+        view.details.open = false;
+      }else{
+        view.details.style.display = 'none';
+      }
+
+      const assist = { role: 'assistant', content: contentAcc };
+      if(reasoningAcc) assist.reasoning = reasoningAcc;
+      store.history.push(assist);
+      saveState();
+      refreshPromptViewer();
+      scrollBottom();
+    }
+
+    function handleObj(obj){
+      if(finished) return;
+      if(!obj || typeof obj !== 'object') return;
+      if(obj.error){
+        const m = typeof obj.error === 'string' ? obj.error : (obj.error.message || JSON.stringify(obj.error));
+        finish(new Error(m));
+        return;
+      }
+      const ch = obj.choices && obj.choices[0];
+      if(!ch) return;
+      const d = ch.delta || ch.message || {};
+      const rc = d.reasoning_content || d.reasoning;
+      if(typeof rc === 'string' && rc){
+        reasoningAcc += rc;
+        addThink(rc);
+      }
+      if(typeof d.content === 'string' && d.content){
+        inline.push(d.content);
+      }else if(Array.isArray(d.content)){
+        for(let i = 0; i < d.content.length; i++){
+          const part = d.content[i];
+          if(part && typeof part.text === 'string') inline.push(part.text);
+        }
+      }
+    }
+
+    const body = buildParamsBody();
+    const url = normBase(store.api.baseUrl) + '/chat/completions';
+    startStream(url, store.api.key, body, handleObj, finish);
+  }
+
+  function doSend(){
+    if(busy) return;
+    const input = els.chatInput;
+    const text = input ? String(input.value || '').trim() : '';
+    if(!text){
+      notify('请输入内容');
+      return;
+    }
+    if(!store.api.key || !String(store.api.key).trim()){
+      notify('请先在「我的」- API 设置中填写 Key');
+      return;
+    }
+    if(!store.api.baseUrl || !store.api.model){
+      notify('请先在 API 设置中填写 Base URL 和模型名');
+      return;
+    }
+
+    removeErrorBubbles();
+    if(input) input.value = '';
+    addBubble('user', text);
+    store.history.push({ role: 'user', content: text });
+    saveState();
+    requestReply();
+  }
+
+  function bindChatInput(){
+    if(els.sendBtn){
+      els.sendBtn.addEventListener('click', function(e){
+        e.preventDefault();
+        doSend();
+      });
+    }
+    if(els.chatInput){
+      els.chatInput.addEventListener('keydown', function(e){
+        if(e.key === 'Enter' && !e.shiftKey && !e.isComposing){
+          e.preventDefault();
+          doSend();
+        }
+      });
+    }
+  }
+
+  // ---------- 初始化 ----------
+  function collectEls(){
+    els = {
+      msgs: byId('msgs'),
+      chatInput: byId('chatInput'),
+      sendBtn: byId('sendBtn'),
+      chatName: byId('chatName'),
+      importCardBtn: byId('importCardBtn'),
+      importCardFile: byId('importCardFile'),
+      paramSheet: byId('paramSheet'),
+      packRow: byId('packRow'),
+      promptSheet: byId('promptSheet'),
+      anInput: byId('anInput')
+    };
+  }
+
+  function init(){
+    collectEls();
+    loadState();
+
+    if(store.cards && store.cards.length){
+      if(store.currentCardIdx < 0 || store.currentCardIdx >= store.cards.length){
+        store.currentCardIdx = store.cards.length - 1;
+      }
+    }else{
+      store.currentCardIdx = -1;
+    }
+
+    loadBridgeKeys();
+    bindImport();
+    injectApiForm();
+    bindParamInputs();
+    renderPacks();
+    bindChatInput();
+    updateChatName();
+    hydrateChat();
+    refreshPromptViewer([]);
+    renderWorldList(currentCard());
+    saveState();
+  }
+
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', init);
+  }else{
+    init();
+  }
+})();
+
+
+</script>
+<script>
+
+
+(function(){
+  'use strict';
+
+  const STATE_KEY = 'rp_engine_state_v1';
+  const MAX_IMPORT_SIZE = 20 * 1024 * 1024; // 20MB 上限
+
+  /* ============ 日志系统（先建立，供后续使用） ============ */
+  window.__rpLog = Array.isArray(window.__rpLog) ? window.__rpLog : [];
+
+  const log = (level, ...args) => {
+    try {
+      const msg = args.map(a => {
+        if (typeof a === 'string') return a;
+        if (a && typeof a === 'object' && a.message) {
+          return a.message + (a.stack ? ' | ' + String(a.stack).split('\n')[0] : '');
+        }
+        try { return JSON.stringify(a); } catch (e) { return String(a); }
+      }).join(' ');
+      window.__rpLog.push({ t: Date.now(), level: String(level || 'info'), msg });
+      if (window.__rpLog.length > 500) {
+        window.__rpLog.splice(0, window.__rpLog.length - 500);
+      }
+    } catch (e) {}
+  };
+
+  const _consoleError = console.error.bind(console);
+  console.error = function(){
+    try { log('error', ...arguments); } catch (e) {}
+    return _consoleError.apply(console, arguments);
+  };
+  window.addEventListener('error', function(e){
+    log('error', 'window.error:', e.message || '', e.filename || '', e.lineno || '');
+  });
+  window.addEventListener('unhandledrejection', function(e){
+    const r = e.reason;
+    log('error', 'unhandledrejection:', (r && r.message) ? r.message : r);
+  });
+
+  /* ============ 基础工具 ============ */
+  const readState = () => {
+    try {
+      const raw = localStorage.getItem(STATE_KEY);
+      if (!raw) return null;
+      const obj = JSON.parse(raw);
+      return (obj && typeof obj === 'object' && !Array.isArray(obj)) ? obj : null;
+    } catch (e) { return null; }
+  };
+
+  const writeState = (s) => {
+    try {
+      localStorage.setItem(STATE_KEY, JSON.stringify(s));
+      return true;
+    } catch (e) {
+      log('error', '写入状态失败:', (e && e.message) ? e.message : e);
+      return false;
+    }
+  };
+
+  const ensureState = () => {
+    let s = readState();
+    if (!s) s = { cards: [], currentCardIdx: 0, history: [], api: {}, params: {} };
+    if (!Array.isArray(s.cards)) s.cards = [];
+    if (!Array.isArray(s.history)) s.history = [];
+    if (typeof s.currentCardIdx !== 'number') s.currentCardIdx = 0;
+    if (!s.api || typeof s.api !== 'object') s.api = {};
+    if (!s.params || typeof s.params !== 'object') s.params = {};
+    return s;
+  };
+
+  const getCurrentCard = (s) => {
+    if (!s || !Array.isArray(s.cards) || !s.cards.length) return null;
+    const idx = (typeof s.currentCardIdx === 'number') ? s.currentCardIdx : 0;
+    return s.cards[idx] || s.cards[0] || null;
+  };
+
+  const cleanFileName = (name, fallback) => {
+    let n = String(name == null ? '' : name)
+      .replace(/[\\/:*?"<>|]+/g, '_')
+      .replace(/[\x00-\x1f]+/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!n) n = fallback || 'export';
+    return n.slice(0, 80);
+  };
+
+  const downloadBlob = (blob, filename) => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      try { a.remove(); } catch (e) {}
+      try { URL.revokeObjectURL(url); } catch (e) {}
+    }, 500);
+  };
+
+  const downloadJSON = (obj, filename) => {
+    let n = cleanFileName(filename);
+    if (!/\.json$/i.test(n)) n += '.json';
+    const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+    downloadBlob(blob, n);
+  };
+
+  const pickFile = (accept, cb) => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = accept || 'application/json';
+    input.style.display = 'none';
+    input.onchange = function(){
+      const f = input.files && input.files[0];
+      try { input.remove(); } catch (e) {}
+      if (f) cb(f);
+    };
+    document.body.appendChild(input);
+    input.click();
+  };
+
+  const readFileText = (file) => new Promise((resolve, reject) => {
+    if (!file) { reject(new Error('未选择文件')); return; }
+    if (file.size > MAX_IMPORT_SIZE) { reject(new Error('文件超过 20MB 上限')); return; }
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('读取文件失败'));
+    reader.readAsText(file);
+  });
+
+  const flagGet = (key, def) => {
+    try {
+      const v = localStorage.getItem(key);
+      if (v == null) return !!def;
+      return v === '1' || v === 'true';
+    } catch (e) { return !!def; }
+  };
+
+  const flagSet = (key, val) => {
+    try { localStorage.setItem(key, val ? '1' : '0'); } catch (e) {}
+  };
+
+  /* ============ 弹层 ============ */
+  const openModal = (title, contentEl) => {
+    const mask = document.createElement('div');
+    mask.className = 'rp-modal-mask';
+    mask.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;';
+    const box = document.createElement('div');
+    box.style.cssText = [
+      'background:var(--bg,var(--background,#fff));',
+      'color:var(--text,var(--fg,#111));',
+      'border:1px solid var(--border,#ccc);',
+      'border-radius:10px;',
+      'max-width:720px;width:100%;max-height:80vh;',
+      'display:flex;flex-direction:column;overflow:hidden;',
+      'box-shadow:0 12px 40px rgba(0,0,0,.3);'
+    ].join('');
+    const header = document.createElement('div');
+    header.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border,#ccc);font-weight:600;';
+    const titleEl = document.createElement('span');
+    titleEl.textContent = title;
+    header.appendChild(titleEl);
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.textContent = '×';
+    closeBtn.style.cssText = 'border:none;background:transparent;color:inherit;font-size:20px;line-height:1;cursor:pointer;padding:0 4px;';
+    closeBtn.addEventListener('click', () => mask.remove());
+    header.appendChild(closeBtn);
+    box.appendChild(header);
+
+    const body = document.createElement('div');
+    body.style.cssText = 'padding:12px 16px;overflow:auto;flex:1;';
+    if (contentEl) body.appendChild(contentEl);
+    box.appendChild(body);
+
+    mask.appendChild(box);
+    mask.addEventListener('click', (e) => { if (e.target === mask) mask.remove(); });
+    document.body.appendChild(mask);
+    return { mask, body, close: () => mask.remove() };
+  };
+
+  /* ============ 作者注释 ============ */
+  const doSaveAuthorNote = () => {
+    const el = document.getElementById('anInput');
+    if (!el) { toast('未找到作者注释输入框'); return; }
+    const val = ('value' in el) ? el.value : el.textContent;
+    try {
+      localStorage.setItem('rp_author_note', String(val == null ? '' : val));
+      toast('作者注释已保存');
+    } catch (e) {
+      toast('保存失败：' + ((e && e.message) ? e.message : '未知错误'));
+    }
+  };
+
+  const restoreAuthorNote = () => {
+    try {
+      const v = localStorage.getItem('rp_author_note');
+      if (v == null) return;
+      const el = document.getElementById('anInput');
+      if (!el) return;
+      if ('value' in el) el.value = v;
+      else el.textContent = v;
+    } catch (e) {
+      log('error', '回填作者注释失败:', (e && e.message) ? e.message : e);
+    }
+  };
+
+  /* ============ 导出 / 导入 / 备份 ============ */
+  const doExportCard = () => {
+    const s = readState();
+    const card = getCurrentCard(s);
+    if (!card) { toast('请先导入或新建角色卡'); return; }
+    const name = card.name || card.char_name || card.character_name || 'character';
+    downloadJSON(card, name);
+    toast('角色卡已导出');
+  };
+
+  const doExportAll = () => {
+    const s = readState();
+    if (!s) { toast('无可导出的状态数据'); return; }
+    downloadJSON(s, 'rp_engine_state');
+    toast('全量状态已导出');
+  };
+
+  const validateState = (obj) => {
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return '根节点不是对象';
+    if (!Array.isArray(obj.cards)) return '缺少 cards 数组';
+    if (obj.currentCardIdx != null && typeof obj.currentCardIdx !== 'number') return 'currentCardIdx 类型错误';
+    if (obj.history != null && !Array.isArray(obj.history)) return 'history 类型错误';
+    return null;
+  };
+
+  const doRestore = () => {
+    pickFile('application/json', async (file) => {
+      try {
+        const txt = await readFileText(file);
+        let obj;
+        try { obj = JSON.parse(txt); } catch (e) { throw new Error('不是有效的 JSON'); }
+        const err = validateState(obj);
+        if (err) { toast('备份校验失败：' + err); return; }
+        if (!writeState(obj)) { toast('写入失败'); return; }
+        toast('备份已恢复，即将刷新…');
+        setTimeout(() => { try { location.reload(); } catch (e) {} }, 600);
+      } catch (e) {
+        log('error', '备份恢复失败:', (e && e.message) ? e.message : e);
+        toast('备份恢复失败：' + ((e && e.message) ? e.message : '未知错误'));
+      }
+    });
+  };
+
+  /* ============ 复制 Prompt ============ */
+  const getPromptText = () => {
+    let el = document.querySelector('#promptSheet .prompttext')
+          || document.querySelector('.promptSheet .prompttext')
+          || document.querySelector('.prompttext');
+    if (!el) return '';
+    if (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT') return el.value || '';
+    return el.textContent || '';
+  };
+
+  const fallbackCopy = (text) => {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      try { ta.remove(); } catch (e) {}
+      return ok;
+    } catch (e) { return false; }
+  };
+
+  const copyText = (text) => {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      return navigator.clipboard.writeText(text).then(() => true).catch(() => fallbackCopy(text));
+    }
+    return Promise.resolve(fallbackCopy(text));
+  };
+
+  const doCopyPrompt = () => {
+    const text = getPromptText();
+    if (!text || !text.trim()) { toast('Prompt 内容为空'); return; }
+    copyText(text).then(ok => {
+      toast(ok ? 'Prompt 已复制' : '复制失败，请检查权限');
+    });
+  };
+
+  /* ============ 开关：安全模式 / 脚本沙箱 / 冷存储 ============ */
+  const SCRIPT_METHODS = ['runScript', 'execScript', 'runCardScript', 'execCardScript', 'executeScript', 'evalScript'];
+  const scriptSaved = {};
+
+  const applySafeMode = () => {
+    const on = flagGet('rp_safe_mode', false);
+    window.__safeMode = on;
+    if (on) document.body.setAttribute('data-safe-mode', '1');
+    else document.body.removeAttribute('data-safe-mode');
+
+    const eng = window.RPEngine;
+    if (eng) {
+      SCRIPT_METHODS.forEach(k => {
+        try {
+          if (on) {
+            if (scriptSaved[k] === undefined && typeof eng[k] === 'function') {
+              scriptSaved[k] = eng[k];
+              eng[k] = function(){ throw new Error('安全模式已禁用脚本执行入口：' + k); };
+            }
+          } else if (scriptSaved[k] !== undefined) {
+            eng[k] = scriptSaved[k];
+            delete scriptSaved[k];
+          }
+        } catch (e) {}
+      });
+    }
+  };
+
+  const applyScriptSandbox = () => {
+    const on = flagGet('rp_script_sandbox', false);
+    window.__scriptSandbox = on;
+    const eng = window.RPEngine;
+    if (eng) {
+      try { if ('sandbox' in eng) eng.sandbox = on; } catch (e) {}
+      try { if ('useSandbox' in eng) eng.useSandbox = on; } catch (e) {}
+    }
+  };
+
+  const applyColdStorage = () => {
+    const on = flagGet('rp_cold_storage', false);
+    window.__coldStorage = on;
+    const eng = window.RPEngine;
+    if (eng) {
+      try { if ('coldStorage' in eng) eng.coldStorage = on; } catch (e) {}
+    }
+  };
+
+  const syncToggleBtn = (btn, key) => {
+    if (!btn) return;
+    const on = flagGet(key, false);
+    btn.setAttribute('data-rp-on', on ? 'on' : 'off');
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  };
+
+  const toggleFlag = (key, applyFn, btn, label) => {
+    const next = !flagGet(key, false);
+    flagSet(key, next);
+    try { applyFn(); } catch (e) { log('error', '应用开关失败:', (e && e.message) ? e.message : e); }
+    syncToggleBtn(btn, key);
+    const on = flagGet(key, false);
+    toast(label + (on ? '：已开启' : '：已关闭'));
+  };
+
+  const syncToggleVisuals = () => {
+    document.querySelectorAll('[data-toast^="演示："]').forEach(btn => {
+      const msg = btn.getAttribute('data-toast') || '';
+      let key = null;
+      if (msg.includes('安全模式')) key = 'rp_safe_mode';
+      else if (msg.includes('脚本沙箱')) key = 'rp_script_sandbox';
+      else if (msg.includes('冷存储')) key = 'rp_cold_storage';
+      if (key) syncToggleBtn(btn, key);
+    });
+  };
+
+  /* ============ 日志查看器 ============ */
+  const doLogViewer = () => {
+    const container = document.createElement('div');
+    const pre = document.createElement('pre');
+    pre.style.cssText = 'white-space:pre-wrap;word-break:break-all;font:12px/1.5 monospace;margin:0;max-height:50vh;overflow:auto;';
+    container.appendChild(pre);
+
+    const actions = document.createElement('div');
+    actions.style.cssText = 'margin-top:12px;display:flex;gap:8px;';
+    const clearBtn = document.createElement('button');
+    clearBtn.type = 'button';
+    clearBtn.textContent = '清空日志';
+    clearBtn.style.cssText = 'padding:6px 12px;border:1px solid var(--border,#ccc);border-radius:6px;background:var(--bg2,var(--panel,transparent));color:inherit;cursor:pointer;';
+    actions.appendChild(clearBtn);
+    container.appendChild(actions);
+
+    const render = () => {
+      const recent = (window.__rpLog || []).slice(-100).reverse();
+      if (!recent.length) { pre.textContent = '暂无日志'; return; }
+      pre.textContent = recent.map(x => {
+        const t = new Date(x.t || Date.now());
+        const pad = n => String(n).padStart(2, '0');
+        const ts = pad(t.getHours()) + ':' + pad(t.getMinutes()) + ':' + pad(t.getSeconds());
+        return '[' + ts + '] [' + x.level + '] ' + x.msg;
+      }).join('\n');
+    };
+    render();
+
+    clearBtn.addEventListener('click', () => {
+      window.__rpLog.length = 0;
+      render();
+      toast('日志已清空');
+    });
+
+    openModal('日志查看器（最近100条）', container);
+  };
+
+  /* ============ 新建 角色卡 / 世界书 / 预设 ============ */
+  const appendListEntry = (kind, text) => {
+    const selMap = {
+      cards: '[data-rp-list="cards"],#cardList,.card-list,[data-list="cards"]',
+      worldbooks: '[data-rp-list="worldbooks"],#worldbookList,.worldbook-list,[data-list="worldbooks"]',
+      presets: '[data-rp-list="presets"],#presetList,.preset-list,[data-list="presets"]'
+    };
+    const sel = selMap[kind];
+    if (!sel) return false;
+    const el = document.querySelector(sel);
+    if (!el) return false;
+    const item = document.createElement('div');
+    item.textContent = text;
+    el.appendChild(item);
+    return true;
+  };
+
+  const appendSystemMessage = (text) => {
+    const msgsEl = document.getElementById('msgs');
+    if (!msgsEl) { toast(text); return; }
+    const div = document.createElement('div');
+    div.style.cssText = 'opacity:.75;font-size:12px;padding:4px 8px;text-align:center;';
+    div.textContent = text;
+    msgsEl.appendChild(div);
+    msgsEl.scrollTop = msgsEl.scrollHeight;
+  };
+
+  const askName = (label) => {
+    const raw = prompt('请输入' + label + '名称：');
+    if (raw == null) return null;
+    const n = String(raw).trim();
+    if (!n) { toast('名称不能为空'); return null; }
+    return n;
+  };
+
+  const doNewCard = () => {
+    const name = askName('角色卡');
+    if (!name) return;
+    const s = ensureState();
+    s.cards.push({ name: name, worldbook: { entries: {} }, authorNote: '', script: '' });
+    if (!writeState(s)) { toast('保存失败'); return; }
+    toast('角色卡已创建：' + name);
+    if (!appendListEntry('cards', name)) appendSystemMessage('已创建角色卡：' + name);
+  };
+
+  const doNewWorldbook = () => {
+    const name = askName('世界书');
+    if (!name) return;
+    const s = ensureState();
+    if (!Array.isArray(s.worldbooks)) s.worldbooks = [];
+    s.worldbooks.push({ name: name, entries: {} });
+    if (!writeState(s)) { toast('保存失败'); return; }
+    toast('世界书已创建：' + name);
+    if (!appendListEntry('worldbooks', name)) appendSystemMessage('已创建世界书：' + name);
+  };
+
+  const doNewPreset = () => {
+    const name = askName('预设');
+    if (!name) return;
+    const s = ensureState();
+    if (!Array.isArray(s.presets)) s.presets = [];
+    s.presets.push({ name: name, params: {} });
+    if (!writeState(s)) { toast('保存失败'); return; }
+    toast('预设已创建：' + name);
+    if (!appendListEntry('presets', name)) appendSystemMessage('已创建预设：' + name);
+  };
+
+  /* ============ 导入世界书 ============ */
+  const doImportWorldbook = () => {
+    pickFile('application/json', async (file) => {
+      try {
+        const txt = await readFileText(file);
+        let obj;
+        try { obj = JSON.parse(txt); } catch (e) { throw new Error('不是有效的 JSON'); }
+        let entries = (obj && typeof obj === 'object' && obj.entries != null) ? obj.entries : obj;
+        if (entries == null || typeof entries !== 'object') { toast('世界书格式无效'); return; }
+
