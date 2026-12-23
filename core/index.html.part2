@@ -1,0 +1,956 @@
+gemini-2.5-pro</small></div>
+          <button class="testbtn" data-provider="Gemini 中转">测试连接</button>
+        </div>
+        <div class="api">
+          <span class="sdot off"></span>
+          <div class="nm"><b>英伟达</b><small>未配置密钥</small></div>
+          <button class="testbtn" data-provider="英伟达">测试连接</button>
+        </div>
+        <div class="api">
+          <span class="sdot on"></span>
+          <div class="nm"><b>DeepSeek 官方</b><small>已配置 · deepseek-chat</small></div>
+          <button class="testbtn" data-provider="DeepSeek 官方">测试连接</button>
+        </div>
+        <div class="api">
+          <span class="sdot off"></span>
+          <div class="nm"><b>OpenAI 兼容</b><small>未配置 · Base URL 待填</small></div>
+          <button class="testbtn" data-provider="OpenAI 兼容">测试连接</button>
+        </div>
+
+        <div class="sect" style="padding-left:8px">连接预设</div>
+        <div class="dgroup">
+          <div class="ditem sel">
+            <span class="radio"></span>
+            <div class="txt">低延迟 · 8k<small>温度 0.8 · top_p 0.9 · 超时 30s</small></div>
+          </div>
+          <div class="ditem">
+            <span class="radio"></span>
+            <div class="txt">长文 · 32k<small>温度 0.9 · top_p 0.95 · 超时 60s</small></div>
+          </div>
+          <div class="ditem">
+            <span class="radio"></span>
+            <div class="txt">备用中转<small>温度 0.7 · top_p 0.85 · 超时 20s</small></div>
+          </div>
+        </div>
+        <div class="retryrow">
+          <span>失败自动重试</span>
+          <span class="tag">最多 2 次</span>
+          <div class="sw on"></div>
+        </div>
+      </div>
+
+
+      <div class="entry" id="paramEntry">
+        <span class="eicon"><svg><use href="#i-sliders"/></svg></span>
+        <span class="etxt">生成参数</span>
+        <span id="paramCurrent" style="font-size:11.5px;color:var(--sub)">稳定叙事</span>
+        <span class="chev"><svg><use href="#i-chev"/></svg></span>
+      </div>
+
+      <div class="entry" id="personaEntry">
+        <span class="eicon"><svg><use href="#i-user"/></svg></span>
+        <span class="etxt">玩家人设 Persona</span>
+        <span id="personaCurrent" style="font-size:11.5px;color:var(--sub)">默认 · 岚</span>
+        <span class="chev"><svg><use href="#i-chev"/></svg></span>
+      </div>
+
+      <div class="entry" id="backupEntry">
+        <span class="eicon"><svg><use href="#i-db"/></svg></span>
+        <span class="etxt">数据备份</span>
+        <span style="font-size:11.5px;color:var(--sub)">本地</span>
+        <span class="chev"><svg><use href="#i-chev"/></svg></span>
+      </div>
+      <div class="backupbox" id="backupBox">
+        <button class="btn" data-toast="演示：已全量导出（角色卡 / 世界书 / 预设 / 存档）"><svg><use href="#i-download"/></svg>全量导出</button>
+        <button class="btn" data-toast="演示：已从备份文件恢复"><svg><use href="#i-upload"/></svg>恢复备份</button>
+      </div>
+
+      <div class="sect">工具与安全</div>
+      <div class="entry" data-toast="演示：安全模式已开启，全部卡脚本已禁用">
+        <span class="eicon"><svg><use href="#i-check"/></svg></span>
+        <span class="etxt">安全模式</span>
+        <span style="font-size:11.5px;color:var(--sub)">禁用全部脚本</span>
+        <div class="sw"></div>
+      </div>
+      <div class="entry" data-toast="演示：日志查看器（API / 脚本 / 渲染报错）">
+        <span class="eicon"><svg><use href="#i-info"/></svg></span>
+        <span class="etxt">日志查看器</span>
+        <span class="chev"><svg><use href="#i-chev"/></svg></span>
+      </div>
+      <div class="entry" data-toast="演示：脚本沙箱隔离已开启">
+        <span class="eicon"><svg><use href="#i-code"/></svg></span>
+        <span class="etxt">脚本沙箱隔离</span>
+        <div class="sw on"></div>
+      </div>
+      <div class="entry" data-toast="演示：长对话冷存储已开启，旧楼层按需加载">
+        <span class="eicon"><svg><use href="#i-db"/></svg></span>
+        <span class="etxt">长对话冷存储</span>
+        <div class="sw on"></div>
+      </div>
+
+      <div class="sect">实验区 · 以后开放</div>
+      <div class="entry" data-toast="演示：语义记忆将在后续版本开放">
+        <span class="eicon"><svg><use href="#i-pulse"/></svg></span>
+        <span class="etxt">语义记忆 <span class="badge">以后</span></span>
+        <div class="sw"></div>
+      </div>
+      <div class="entry" data-toast="演示：动态背景将在后续版本开放">
+        <span class="eicon"><svg><use href="#i-image"/></svg></span>
+        <span class="etxt">动态背景 <span class="badge">以后</span></span>
+        <div class="sw"></div>
+      </div>
+      <div class="entry" data-toast="演示：TTS 语音将在后续版本开放">
+        <span class="eicon"><svg><use href="#i-volume"/></svg></span>
+        <span class="etxt">TTS 语音 <span class="badge">以后</span></span>
+        <div class="sw"></div>
+      </div>
+
+      <div class="entry" id="themeEntry">
+        <span class="eicon"><svg><use href="#i-moon"/></svg></span>
+        <span class="etxt">深色模式</span><div class="sw"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 四栏工具栏 -->
+  <nav class="tabbar" id="tabbar">
+    <div class="tab active" data-tab="dialogs"><svg><use href="#i-chat"/></svg><span>对话</span></div>
+    <div class="tab" data-tab="world"><svg><use href="#i-book"/></svg><span>世界书</span></div>
+    <div class="tab" data-tab="preset"><svg><use href="#i-sliders"/></svg><span>预设</span></div>
+    <div class="tab" data-tab="me"><svg><use href="#i-user"/></svg><span>我的</span></div>
+  </nav>
+
+  <!-- 聊天页 -->
+  <section class="chatpage" id="chatpage">
+    <div class="chd">
+      <button class="iconbtn" id="chatBack" aria-label="返回"><svg><use href="#i-back"/></svg></button>
+      <button class="chd-id" id="chatId">
+        <div class="av" id="chatAv" style="background:#5b7a99">林</div>
+        <div class="mid">
+          <div class="cname" id="chatName">林雾</div>
+          <div class="cstat" id="chatStat">雾港 · 好感 32 · 雨夜</div>
+        </div>
+      </button>
+      <button class="iconbtn" id="statusBtn" aria-label="状态面板"><svg><use href="#i-pulse"/></svg></button>
+      <button class="iconbtn" id="sessionBtn" aria-label="会话信息"><svg><use href="#i-info"/></svg></button>
+    </div>
+
+    <div class="msgs" id="msgs">
+      <div class="chathint">长按 / 右键消息可打开消息菜单</div>
+      <div class="para">雨点斜斜地敲在雾港的窗玻璃上，旧码头的灯在水汽里晕成一团。林雾把湿透的伞收在门边，没急着坐下。</div>
+      <div class="ubub">这么晚还开门，老板娘，你等的人不是我吧？</div>
+      <div class="dbub">
+        <div class="who">林雾</div>
+        <div class="msg">她抬眼看你，指尖在账本边缘停了一下：“等谁不重要。你带了什么货，才重要。”</div>
+      </div>
+      <div class="para">屋里只点着一盏灯，光线压得很低。她的目光落在你脚边的箱子上，语气听不出情绪。</div>
+      <div class="ubub">一桩旧账。有人托我来问问，十二年前那批货去了哪。</div>
+      <div class="dbub">
+        <div class="who">林雾</div>
+        <div class="msg" id="lastMsgText">“十二年前？”她轻轻重复了一遍，把账本合上，“那要看你是替谁问。坐下说吧，雨还要下一阵。”</div>
+        <div class="cot">
+          <button class="cot-head" type="button"><span class="cot-arrow">▸</span><span>思考过程</span><span class="cot-sub">已折叠 · 126 字</span></button>
+          <div class="cot-body">先确认她的戒备来自“十二年前”这个词，而不是箱子本身。回应要短，留出追问空间；语气压住，不解释太多。下一步可以让她主动提到“货”的来路。</div>
+        </div>
+      </div>
+      <div class="acts" id="latestActs">
+        <div class="swipevar"><button class="varbtn" id="varPrev" aria-label="上一变体">‹</button><span id="varLabel">2/3</span><button class="varbtn" id="varNext" aria-label="下一变体">›</button></div>
+        <button class="act" data-msg-act="copy">复制</button>
+        <button class="act" data-msg-act="reroll">重新生成</button>
+        <button class="act" data-msg-act="fav">收藏</button>
+        <button class="act" data-msg-act="more">更多</button>
+      </div>
+    </div>
+
+    <div class="optbar">
+      <div class="opt-head" id="optHead">
+        <span class="chev"><svg><use href="#i-chev"/></svg></span>
+        <span>接下来</span>
+      </div>
+      <div class="opts" id="opts">
+        <button class="opt" data-opt="把箱子推过去，先不开口。">把箱子推过去</button>
+        <button class="opt" data-opt="问她十二年前到底发生了什么。">追问旧账</button>
+        <button class="opt" data-opt="先点一杯热的，缓和一下气氛。">点杯热的</button>
+        <button class="opt" data-opt="起身告辞，看看她的反应。">起身告辞</button>
+      </div>
+    </div>
+
+    <div class="inputrow">
+      <button class="input-plus" id="plusBtn" aria-label="挂载工具"><svg><use href="#i-plus"/></svg></button>
+      <button class="input-plus" id="imgBtn" aria-label="发送图片"><svg><use href="#i-image"/></svg></button>
+      <textarea class="input" id="chatInput" rows="1" placeholder="说点什么…"></textarea>
+      <button class="send" id="sendBtn" aria-label="发送"><svg><use href="#i-send"/></svg></button>
+    </div>
+  </section>
+
+  <!-- 角色抽屉 -->
+  <aside class="drawer left" id="roleDrawer">
+    <div class="dhead">
+      <div class="title">角色</div>
+      <button class="iconbtn" data-close aria-label="关闭"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div class="dsub" id="roleCount">6 个角色 · 点击进入聊天</div>
+    <div class="dscroll">
+      <div class="dsearch"><svg><use href="#i-search"/></svg><input id="roleSearch" placeholder="搜索角色 / 标签"></div>
+      <div class="chips" id="roleChips">
+        <button class="chip active" data-filter="全部">全部</button>
+        <button class="chip" data-filter="雾港">雾港</button>
+        <button class="chip" data-filter="旧档">旧档</button>
+        <button class="chip" data-filter="药铺">药铺</button>
+        <button class="chip" data-filter="渡口">渡口</button>
+        <button class="chip" data-filter="钟表">钟表</button>
+        <button class="chip" data-filter="客栈">客栈</button>
+      </div>
+      <div class="sect">全部角色</div>
+      <div class="arc" data-name="林雾" data-tags="雾港">
+        <div class="av" style="background:#5b7a99">林</div>
+        <div><b>林雾</b><small>雾港的雨夜里，她只做你一桩生意</small><small class="arccounts">世界书 18 · 正则 3 · 开场白 3</small></div>
+        <span class="t">当前</span>
+      </div>
+      <div class="arc" data-name="沈砚" data-tags="旧档">
+        <div class="av" style="background:#6f8a72">沈</div>
+        <div><b>沈砚</b><small>旧档案馆里那封没寄出的信</small><small class="arccounts">世界书 12 · 正则 2 · 开场白 2</small></div>
+      </div>
+      <div class="arc" data-name="白芷" data-tags="药铺">
+        <div class="av" style="background:#8a7a99">白</div>
+        <div><b>白芷</b><small>药铺后堂，灯火还亮着</small><small class="arccounts">世界书 9 · 正则 1 · 开场白 2</small></div>
+      </div>
+      <div class="arc" data-name="顾川" data-tags="渡口">
+        <div class="av" style="background:#997b6a">顾</div>
+        <div><b>顾川</b><small>渡口风大，船票已经买好</small><small class="arccounts">世界书 9 · 正则 2 · 开场白 1</small></div>
+      </div>
+      <div class="arc" data-name="苏晚" data-tags="钟表">
+        <div class="av" style="background:#7a8499">苏</div>
+        <div><b>苏晚</b><small>她把那枚旧怀表放回桌上</small><small class="arccounts">世界书 7 · 正则 1 · 开场白 2</small></div>
+      </div>
+      <div class="arc" data-name="阿青" data-tags="客栈">
+        <div class="av" style="background:#5f8a85">青</div>
+        <div><b>阿青</b><small>客栈二楼，先别出声</small><small class="arccounts">世界书 6 · 正则 1 · 开场白 2</small></div>
+      </div>
+    </div>
+    <div class="dactions">
+      <button class="btn" id="importCardBtn">导入 PNG/JSON</button><input type="file" id="importCardFile" accept=".json,.png" style="display:none">
+      <button class="btn" data-toast="演示：导出角色卡"><svg><use href="#i-download"/></svg>导出</button>
+      <button class="btn primary" data-toast="演示：新建角色卡">新建角色</button>
+    </div>
+  </aside>
+
+  <!-- 会话信息右抽屉 -->
+  <aside class="drawer right" id="sessionDrawer">
+    <div class="dhead">
+      <div class="title">会话信息</div>
+      <button class="iconbtn" data-close aria-label="关闭"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div class="dsub" id="sessionSub">林雾 · 第 12 楼 · 自动存档 21:04</div>
+    <div class="dscroll">
+      <div class="sect">切换 API</div>
+      <div class="dgroup">
+        <div class="ditem sel">
+          <span class="radio"></span>
+          <div class="txt">Gemini 中转<small>gemini-2.5-pro · 已配置</small></div>
+        </div>
+        <div class="ditem">
+          <span class="radio"></span>
+          <div class="txt">DeepSeek 官方<small>deepseek-chat · 已配置</small></div>
+        </div>
+        <div class="ditem">
+          <span class="radio"></span>
+          <div class="txt">英伟达<small>未配置密钥</small></div>
+        </div>
+      </div>
+
+      <div class="sect">预设</div>
+      <div class="dgroup">
+        <div class="ditem sel">
+          <span class="radio"></span>
+          <div class="txt">冷雾叙事<small>温度 0.85 · 上下文 8k</small></div>
+        </div>
+        <div class="ditem">
+          <span class="radio"></span>
+          <div class="txt">快节奏对白<small>温度 1.0 · 上下文 4k</small></div>
+        </div>
+        <div class="ditem">
+          <span class="radio"></span>
+          <div class="txt">长线铺陈<small>温度 0.9 · 上下文 32k</small></div>
+        </div>
+      </div>
+
+      <div class="sect">挂载世界书</div>
+      <div class="dgroup">
+        <div class="ditem sel" data-multi>
+          <span class="check"><svg><use href="#i-check"/></svg></span>
+          <div class="txt">雾港旧事<small>18 条 · 本卡自带</small></div>
+        </div>
+        <div class="ditem" data-multi>
+          <span class="check"><svg><use href="#i-check"/></svg></span>
+          <div class="txt">山茶档案<small>12 条 · 全局</small></div>
+        </div>
+        <div class="ditem" data-multi>
+          <span class="check"><svg><use href="#i-check"/></svg></span>
+          <div class="txt">北岸渡口<small>9 条 · 全局</small></div>
+        </div>
+      </div>
+
+      <div class="sect">调试</div>
+      <div class="dgroup">
+        <div class="ditem linkitem" id="promptViewerEntry">
+          <span class="dico"><svg><use href="#i-code"/></svg></span>
+          <div class="txt">Prompt 查看器<small>拼接文本 · Token 占比</small></div>
+          <span class="chev"><svg><use href="#i-chev"/></svg></span>
+        </div>
+        <div class="tokenbox">
+          <div class="tb-head"><b>Token 计数</b><span>6,842 / 8,192</span></div>
+          <div class="tbar"><i style="width:83%"></i></div>
+          <div class="tb-sub">上下文余量 1,350 tokens · 约 2 楼</div>
+        </div>
+        <div class="ditem linkitem" id="summaryEntry">
+          <span class="dico"><svg><use href="#i-chat"/></svg></span>
+          <div class="txt">对话摘要<small>12 楼自动摘要 · 点开查看</small></div>
+          <span class="chev"><svg><use href="#i-chev"/></svg></span>
+        </div>
+      </div>
+
+      <div class="sect">存档</div>
+      <div class="arc">
+        <div class="av" style="background:#5b7a99">存</div>
+        <div><b>21:04 · 雨夜问价</b><small>自动存档 · 第 12 楼</small></div>
+        <span class="t">当前</span>
+      </div>
+      <div class="arc">
+        <div class="av" style="background:#6f8a72">存</div>
+        <div><b>19:32 · 旧档案馆</b><small>手动存档 · 第 8 楼</small></div>
+        <span class="t">2 小时前</span>
+      </div>
+    </div>
+    <div class="dactions">
+      <button class="btn" data-toast="演示：已导出存档"><svg><use href="#i-download"/></svg>导出</button>
+      <button class="btn primary" data-toast="演示：已创建存档">创建存档</button>
+    </div>
+  </aside>
+
+  <!-- 角色卡详情小卡 -->
+  <div class="cardpop" id="cardpop">
+    <div class="top">
+      <div class="av" id="cardAv" style="background:#5b7a99">林</div>
+      <div class="nm">
+        <b id="cardName">林雾</b>
+        <small>雾港旧事 · 角色卡</small>
+      </div>
+      <button class="iconbtn" data-close aria-label="关闭"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div class="desc" id="cardDesc">雾港旧码头的女掌柜，嘴上只谈生意，心里却记着每一桩旧账。</div>
+    <div class="cardstats">
+      <div class="cardstat"><b id="cardWb">18</b><span>世界书条目</span></div>
+      <div class="cardstat"><b id="cardRe">3</b><span>正则脚本</span></div>
+      <div class="cardstat"><b id="cardBr">3</b><span>开场白分支</span></div>
+    </div>
+  </div>
+
+  <!-- 状态面板 -->
+  <div class="sheet" id="statusSheet">
+    <div class="grab"></div>
+    <div class="sheethead">
+      <div class="title">状态面板</div>
+      <span class="badge">随卡生效</span>
+      <button class="iconbtn" data-close aria-label="关闭"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div class="sheetbody">
+      <div style="font-size:12px;color:var(--sub);margin:0 6px 8px;line-height:1.6">
+        本卡状态变量示例，随角色卡自动加载；切换角色时同步替换。
+      </div>
+      <div class="srow">
+        <span class="sico"><svg><use href="#i-pulse"/></svg></span>
+        <div class="sinfo"><b>时间</b><small>雨夜 · 21:04</small></div>
+        <span class="sval">第 3 日</span>
+      </div>
+      <div class="srow">
+        <span class="sico"><svg><use href="#i-book"/></svg></span>
+        <div class="sinfo"><b>地点</b><small>雾港 · 旧码头账房</small></div>
+        <span class="sval">室内</span>
+      </div>
+      <div class="srow">
+        <span class="sico"><svg><use href="#i-user"/></svg></span>
+        <div class="sinfo"><b>好感度</b><small>32 / 100 · 戒备微松</small></div>
+        <span class="sval">+4</span>
+      </div>
+      <div class="srow">
+        <span class="sico"><svg><use href="#i-check"/></svg></span>
+        <div class="sinfo"><b>任务进度</b><small>十二年前的旧账 · 已问出线索</small></div>
+        <span class="sval">3 / 5</span>
+      </div>
+      <div class="srow">
+        <span class="sico"><svg><use href="#i-sliders"/></svg></span>
+        <div class="sinfo"><b>当前情绪</b><small>平静，带一点试探</small></div>
+        <span class="sval">克制</span>
+      </div>
+      <button class="btn" data-toast="演示：变量管理器，可直接改值修档" style="width:100%;margin-top:10px">变量管理器 · 改值修档</button>
+    </div>
+  </div>
+
+  <!-- 挂载工具底部上拉面板 -->
+  <div class="sheet" id="toolsSheet">
+    <div class="grab"></div>
+    <div class="sheethead">
+      <div class="title">挂载工具</div>
+      <button class="iconbtn" data-close aria-label="关闭"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div class="qrbar">
+      <button class="qrbtn" data-qr="继续">继续</button>
+      <button class="qrbtn" data-qr="换个说法，再说一遍。">换个说法</button>
+      <button class="qrbtn" data-qr="（沉默，看着对方）">沉默</button>
+      <button class="qrbtn" data-qr="我看向窗外的雨。">看窗外</button>
+    </div>
+    <div class="sheetbody">
+      <div class="sect">本卡自带</div>
+      <div class="mrow" data-toast="演示：查看卡内世界书">
+        <span class="mico"><svg><use href="#i-book"/></svg></span>
+        <div class="minfo"><b>卡内世界书 <span class="badge">随卡</span></b><small>雾港旧事 · 18 条</small></div>
+        <div class="sw on"></div>
+      </div>
+      <div class="mrow" data-toast="演示：查看正则脚本">
+        <span class="mico"><svg><use href="#i-code"/></svg></span>
+        <div class="minfo"><b>正则脚本 <span class="badge">随卡</span></b><small>3 条 · 清洗与高亮</small></div>
+        <div class="sw on"></div>
+      </div>
+      <div class="mrow" data-toast="演示：展开正则分组">
+        <span class="mico"><svg><use href="#i-code"/></svg></span>
+        <div class="minfo"><b>正则分组 <span class="badge">3 组</span></b><small>清洗与高亮 · 防抢话 · 思维链折叠</small></div>
+        <div class="sw on"></div>
+      </div>
+      <div class="mrow" data-toast="演示：打开状态栏 / 变量">
+        <span class="mico"><svg><use href="#i-pulse"/></svg></span>
+        <div class="minfo"><b>状态栏 / 变量 <span class="badge">随卡</span></b><small>时间 · 地点 · 好感度 · 任务进度</small></div>
+        <span class="chev"><svg><use href="#i-chev"/></svg></span>
+      </div>
+      <div class="mrow" id="greetingRow">
+        <span class="mico"><svg><use href="#i-branch"/></svg></span>
+        <div class="minfo"><b>开场白分支 <span class="badge">随卡</span></b><small id="toolsGreet">当前：雨夜问价 · 共 3 个分支</small></div>
+        <span class="chev"><svg><use href="#i-chev"/></svg></span>
+      </div>
+      <div class="mrow" id="authorNoteRow">
+        <span class="mico"><svg><use href="#i-edit"/></svg></span>
+        <div class="minfo"><b>作者注释 <span class="badge">深度 4</span></b><small>插入位置：历史之后 · 角色设定之后</small></div>
+        <span class="chev"><svg><use href="#i-chev"/></svg></span>
+      </div>
+
+      <div class="sect">全局挂载</div>
+      <div class="mrow">
+        <span class="mico"><svg><use href="#i-book"/></svg></span>
+        <div class="minfo"><b>全局世界书</b><small>3 本 · 跨角色共用</small></div>
+        <div class="sw on"></div>
+      </div>
+      <div class="mrow" data-toast="演示：本卡兼容补丁（单独适配）">
+        <span class="mico"><svg><use href="#i-sliders"/></svg></span>
+        <div class="minfo"><b>兼容补丁 <span class="badge">随卡</span></b><small>本卡单独适配 · 已启用</small></div>
+        <div class="sw on"></div>
+      </div>
+      <div class="mrow">
+        <span class="mico"><svg><use href="#i-sliders"/></svg></span>
+        <div class="minfo"><b>通用插件示例 · 时间感知</b><small>自动补齐当前时间与场景</small></div>
+        <div class="sw on"></div>
+      </div>
+      <div class="mrow">
+        <span class="mico"><svg><use href="#i-chat"/></svg></span>
+        <div class="minfo"><b>通用插件示例 · 情绪提示</b><small>根据上下文提示角色情绪</small></div>
+        <div class="sw"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 搜索对话层 -->
+  <div class="sheet" id="chatSearchSheet">
+    <div class="grab"></div>
+    <div class="sheethead">
+      <div class="title">搜索对话</div>
+      <button class="iconbtn" data-close aria-label="关闭"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div class="sheetbody">
+      <div class="dsearch"><svg><use href="#i-search"/></svg><input id="chatSearchInput" placeholder="搜索角色、楼层或关键词…"></div>
+      <div class="entry" id="favToggle">
+        <span class="eicon"><svg><use href="#i-star"/></svg></span>
+        <span class="etxt">楼层收藏</span>
+        <span style="font-size:11.5px;color:var(--sub)">5 条</span>
+        <span class="chev"><svg><use href="#i-chev"/></svg></span>
+      </div>
+      <div class="favlist" id="favList">
+        <div class="sres" data-name="林雾" data-floor="第 8 楼">
+          <div class="av sm" style="background:#5b7a99">林</div>
+          <div><b>林雾 · 第 8 楼</b><small>“十二年前那批货，不是从码头走的。”</small></div>
+          <span class="t">收藏</span>
+        </div>
+        <div class="sres" data-name="沈砚" data-floor="第 3 楼">
+          <div class="av sm" style="background:#6f8a72">沈</div>
+          <div><b>沈砚 · 第 3 楼</b><small>“信没有寄出，是因为收信的人还没来。”</small></div>
+          <span class="t">收藏</span>
+        </div>
+      </div>
+      <div class="sect">搜索结果示例</div>
+      <div id="chatSearchResults">
+        <div class="sres" data-name="林雾" data-floor="第 8 楼">
+          <div class="av sm" style="background:#5b7a99">林</div>
+          <div><b>林雾 · 第 8 楼</b><small>十二年前那批货，不是从码头走的。</small></div>
+          <span class="t">雨夜</span>
+        </div>
+        <div class="sres" data-name="沈砚" data-floor="第 3 楼">
+          <div class="av sm" style="background:#6f8a72">沈</div>
+          <div><b>沈砚 · 第 3 楼</b><small>旧档案馆里那封没寄出的信，落款被撕掉了。</small></div>
+          <span class="t">旧档</span>
+        </div>
+        <div class="sres" data-name="白芷" data-floor="第 5 楼">
+          <div class="av sm" style="background:#8a7a99">白</div>
+          <div><b>白芷 · 第 5 楼</b><small>药铺后堂的灯下，她一眼看穿了你的来意。</small></div>
+          <span class="t">药铺</span>
+        </div>
+      </div>
+      <div class="emptyhint" id="searchEmpty" style="display:none">没有找到相关楼层</div>
+    </div>
+  </div>
+
+  <!-- 世界书条目详情 -->
+  <div class="sheet" id="wbDetailSheet">
+    <div class="grab"></div>
+    <div class="sheethead">
+      <div class="title">条目详情</div>
+      <button class="iconbtn" data-close aria-label="关闭"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div class="sheetbody">
+      <div style="font-size:16px;font-weight:650;margin:2px 2px 3px" id="wbDetailTitle">旧码头账房</div>
+      <div style="font-size:11.5px;color:var(--sub);margin:0 2px 10px" id="wbDetailSub">本卡 · 雾港旧事 · 条目详情</div>
+      <div class="wbfields">
+        <div class="wbfield wide"><label>触发词</label><b id="wbTrigger">码头, 账房, 雨夜</b></div>
+        <div class="wbfield"><label>扫描深度</label><b>4</b></div>
+        <div class="wbfield"><label>递归</label><b>开启</b></div>
+        <div class="wbfield"><label>插入深度</label><b>4</b></div>
+        <div class="wbfield"><label>插入顺序</label><b>100</b></div>
+        <div class="wbfield"><label>概率</label><b id="wbProb">100%</b></div>
+        <div class="wbfield"><label>Token 预算</label><b id="wbBudget">512</b></div>
+      </div>
+      <button class="btn primary full" data-toast="演示：已保存条目设置">保存条目设置</button>
+    </div>
+  </div>
+
+  <!-- 世界书触发测试 -->
+  <div class="sheet" id="wbTestSheet">
+    <div class="grab"></div>
+    <div class="sheethead">
+      <div class="title">触发测试</div>
+      <button class="iconbtn" data-close aria-label="关闭"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div class="sheetbody">
+      <div style="font-size:12px;color:var(--sub);margin:0 2px 8px;line-height:1.6">输入一段文本，测试本卡与已挂载世界书会命中哪些条目。</div>
+      <input class="sheetinput" id="wbTestInput" value="雨夜，旧码头账房还亮着灯，有人来问十二年前那批货。">
+      <button class="btn primary full" id="wbTestRun"><svg><use href="#i-pulse"/></svg>开始测试</button>
+      <div class="wbresult" id="wbTestResult">
+        <div class="sect">命中条目 · 2</div>
+        <div class="srow">
+          <span class="sico"><svg><use href="#i-book"/></svg></span>
+          <div class="sinfo"><b>旧码头账房</b><small>触发词：码头 / 账房 / 雨夜 · 概率 100%</small></div>
+          <span class="sval">512 t</span>
+        </div>
+        <div class="srow">
+          <span class="sico"><svg><use href="#i-book"/></svg></span>
+          <div class="sinfo"><b>十二年前的货</b><small>触发词：十二年前 / 旧账 / 货 · 概率 100%</small></div>
+          <span class="sval">640 t</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 预设详情 -->
+  <div class="sheet tall" id="presetSheet">
+    <div class="grab"></div>
+    <div class="sheethead">
+      <div class="title" id="presetSheetTitle">预设详情</div>
+      <button class="iconbtn" data-close aria-label="关闭"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div class="sheetbody">
+      <div class="dsearch"><svg><use href="#i-search"/></svg><input id="presetSearch" placeholder="搜索条目 / 宏…"></div>
+
+      <div class="pgroup">
+        <div class="pgroup-head">
+          <span class="chev"><svg><use href="#i-chev"/></svg></span>
+          <span>系统提示</span>
+          <span style="margin-left:auto;font-size:10.5px;color:var(--sub)">3 条</span>
+        </div>
+        <div class="pgroup-body">
+          <div class="pitem">
+            <span class="drag"><svg><use href="#i-grip"/></svg></span>
+            <div class="pinfo"><b>主系统提示</b><small class="pmacro">{{char}} · {{user}} · 克制叙事</small></div>
+            <div class="sw on"></div>
+          </div>
+          <div class="pitem">
+            <span class="drag"><svg><use href="#i-grip"/></svg></span>
+            <div class="pinfo"><b>世界书占位</b><small class="pmacro">{{world_info}} · 预算 2048</small></div>
+            <div class="sw on"></div>
+          </div>
+          <div class="pitem">
+            <span class="drag"><svg><use href="#i-grip"/></svg></span>
+            <div class="pinfo"><b>写作语气</b><small class="pmacro">第三人称 · 短句 · 低照度</small></div>
+            <div class="sw on"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pgroup">
+        <div class="pgroup-head">
+          <span class="chev"><svg><use href="#i-chev"/></svg></span>
+          <span>角色设定</span>
+          <span style="margin-left:auto;font-size:10.5px;color:var(--sub)">2 条</span>
+        </div>
+        <div class="pgroup-body">
+          <div class="pitem">
+            <span class="drag"><svg><use href="#i-grip"/></svg></span>
+            <div class="pinfo"><b>角色卡注入</b><small class="pmacro">{{char}} · {{persona}}</small></div>
+            <div class="sw on"></div>
+          </div>
+          <div class="pitem">
+            <span class="drag"><svg><use href="#i-grip"/></svg></span>
+            <div class="pinfo"><b>对话示例</b><small class="pmacro">{{user}}: … / {{char}}: …</small></div>
+            <div class="sw"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pgroup">
+        <div class="pgroup-head">
+          <span class="chev"><svg><use href="#i-chev"/></svg></span>
+          <span>写作规范</span>
+          <span style="margin-left:auto;font-size:10.5px;color:var(--sub)">3 条</span>
+        </div>
+        <div class="pgroup-body">
+          <div class="pitem">
+            <span class="drag"><svg><use href="#i-grip"/></svg></span>
+            <div class="pinfo"><b>防抢话约束</b><small class="pmacro">不代写 {{user}} 的台词</small></div>
+            <div class="sw on"></div>
+          </div>
+          <div class="pitem">
+            <span class="drag"><svg><use href="#i-grip"/></svg></span>
+            <div class="pinfo"><b>输出格式</b><small class="pmacro">Markdown · 段落 ≤ 3 行</small></div>
+            <div class="sw on"></div>
+          </div>
+          <div class="pitem">
+            <span class="drag"><svg><use href="#i-grip"/></svg></span>
+            <div class="pinfo"><b>作者注释位</b><small class="pmacro">{{author_note}} · 深度 4</small></div>
+            <div class="sw on"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 玩家人设 -->
+  <div class="sheet" id="personaSheet">
+    <div class="grab"></div>
+    <div class="sheethead">
+      <div class="title">玩家人设 Persona</div>
+      <button class="iconbtn" data-close aria-label="关闭"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div class="sheetbody">
+      <div style="font-size:12px;color:var(--sub);margin:0 2px 10px;line-height:1.6">选择一套人设，会替换 {{user}} 的名称与描述。以下为演示数据。</div>
+      <div class="dgroup">
+        <div class="ditem personaopt sel" data-label="默认 · 岚">
+          <span class="radio"></span>
+          <div class="txt">默认 · 岚<small>雾港来的中间人，话少，带一只旧箱子。</small></div>
+        </div>
+        <div class="ditem personaopt" data-label="调查员 · 沈">
+          <span class="radio"></span>
+          <div class="txt">调查员 · 沈<small>受雇查账的档案调查员，习惯先问再信。</small></div>
+        </div>
+        <div class="ditem personaopt" data-label="旧识 · 阿渡">
+          <span class="radio"></span>
+          <div class="txt">旧识 · 阿渡<small>十二年前在码头打过照面的人，没人知道底细。</small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- 生成参数（封装） -->
+  <div class="sheet tall" id="paramSheet">
+    <div class="grab"></div>
+    <div class="sheethead">
+      <div class="title">生成参数</div>
+      <button class="iconbtn" data-close aria-label="关闭"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div class="sheetbody">
+      <div class="dsearch"><svg><use href="#i-search"/></svg><input id="paramSearch" placeholder="搜索参数，如 温度 / 上下文 / DRY"></div>
+      <div class="sect">参数包 · 一键套用</div>
+      <div class="packrow" id="packRow">
+        <button class="pack sel" data-pack="稳定叙事">稳定叙事<small>稳 · 不跑偏</small></button>
+        <button class="pack" data-pack="活泼发散">活泼发散<small>放飞 · 有惊喜</small></button>
+        <button class="pack" data-pack="长文沉浸">长文沉浸<small>大上下文 · 长回复</small></button>
+        <button class="pack" data-pack="省额度">省额度<small>短回复 · 低消耗</small></button>
+        <button class="pack" data-pack="大卡兼容">大卡兼容<small>MVU / 状态栏优先</small></button>
+      </div>
+      <div class="sect">日常</div>
+      <div class="prow" data-name="温度"><div class="pl">温度<small>更稳 ↔ 更放飞</small></div><input type="range" min="0" max="2" step="0.05" value="0.85" data-fmt=""><span class="pv">0.85</span></div>
+      <div class="prow" data-name="回复长度"><div class="pl">回复长度<small>单楼上限</small></div><input type="range" min="256" max="16384" step="256" value="4096" data-fmt=""><span class="pv">4096</span></div>
+      <div class="prow" data-name="思考档位"><div class="pl">思考档位<small>先思考后出文</small></div>
+        <div class="segrow" id="thinkSeg"><button class="seg">关</button><button class="seg sel">低</button><button class="seg">中</button><button class="seg">高</button></div>
+      </div>
+      <div class="prow" data-name="流式输出"><div class="pl">流式输出<small>真流式逐字出</small></div><div class="sw on" style="margin-left:auto"></div></div>
+      <div class="foldhead" data-fold="foldTune">调校层<span class="chev"><svg><use href="#i-chev"/></svg></span></div>
+      <div class="foldbody" id="foldTune">
+        <div class="prow" data-name="上下文"><div class="pl">上下文<small>发送总上限</small></div><input type="range" min="4096" max="262144" step="4096" value="65536" data-fmt=""><span class="pv">65536</span></div>
+        <div class="prow" data-name="Top P"><div class="pl">Top P<small>候选词范围</small></div><input type="range" min="0" max="1" step="0.01" value="0.95" data-fmt=""><span class="pv">0.95</span></div>
+        <div class="prow" data-name="Top K"><div class="pl">Top K<small>候选词个数</small></div><input type="range" min="0" max="200" step="1" value="40" data-fmt=""><span class="pv">40</span></div>
+        <div class="prow" data-name="Min P"><div class="pl">Min P<small>淘汰低概率词</small></div><input type="range" min="0" max="0.5" step="0.01" value="0.05" data-fmt=""><span class="pv">0.05</span></div>
+        <div class="prow" data-name="重复惩罚"><div class="pl">重复惩罚<small>压复读</small></div><input type="range" min="1" max="1.3" step="0.01" value="1.05" data-fmt=""><span class="pv">1.05</span></div>
+        <div class="prow" data-name="频率惩罚"><div class="pl">频率惩罚<small>压高频词</small></div><input type="range" min="-2" max="2" step="0.05" value="0" data-fmt=""><span class="pv">0</span></div>
+        <div class="prow" data-name="存在惩罚"><div class="pl">存在惩罚<small>鼓励新话题</small></div><input type="range" min="-2" max="2" step="0.05" value="0" data-fmt=""><span class="pv">0</span></div>
+        <div class="prow" data-name="世界书预算"><div class="pl">世界书预算<small>占上下文比例</small></div><input type="range" min="0" max="100" step="1" value="25" data-fmt="%"><span class="pv">25%</span></div>
+        <div class="prow" data-name="摘要间隔"><div class="pl">摘要间隔<small>每N楼更新</small></div><input type="range" min="0" max="50" step="1" value="10" data-fmt="楼"><span class="pv">10楼</span></div>
+      </div>
+      <div class="foldhead" data-fold="foldExpert">专家层<span class="chev"><svg><use href="#i-chev"/></svg></span></div>
+      <div class="foldbody" id="foldExpert">
+        <div class="prow" data-name="DRY惩罚"><div class="pl">DRY惩罚<small>压重复片段</small></div><input type="range" min="0" max="2" step="0.05" value="0" data-fmt=""><span class="pv">0</span></div>
+        <div class="prow" data-name="动态温度"><div class="pl">动态温度<small>温度浮动范围</small></div><input type="range" min="0" max="1" step="0.05" value="0" data-fmt=""><span class="pv">0</span></div>
+        <div class="prow" data-name="Typical P"><div class="pl">Typical P<small>典型采样</small></div><input type="range" min="0" max="1" step="0.01" value="1" data-fmt=""><span class="pv">1</span></div>
+        <div class="prow" data-name="停止词"><div class="pl">停止词<small>遇词截断</small></div><span style="margin-left:auto;font-size:12.5px;color:var(--sub)">未设置</span></div>
+        <div class="prow" data-name="随机种子"><div class="pl">随机种子<small>复现结果</small></div><span style="margin-left:auto;font-size:12.5px;color:var(--sub)">随机</span></div>
+        <div class="prow" data-name="提示词后处理"><div class="pl">提示词后处理<small>消息合并方式</small></div><span style="margin-left:auto;font-size:12.5px;color:var(--sub)">不合并</span></div>
+        <div class="prow" data-name="附加参数"><div class="pl">附加参数<small>透传给API</small></div><span style="margin-left:auto;font-size:12.5px;color:var(--sub)">无</span></div>
+        <div class="prow" data-name="函数调用"><div class="pl">函数调用<small>工具/抽签</small></div><div class="sw" style="margin-left:auto"></div></div>
+      </div>
+      <button class="btn" id="paramReset" style="width:100%;margin-top:14px">恢复参数包默认</button>
+      <div style="font-size:11.5px;color:var(--sub);margin:10px 2px 4px;line-height:1.6">当前 API 不支持的参数会自动隐藏；改动过的项会以蓝灰色标出。</div>
+    </div>
+  </div>
+
+  <!-- Prompt 查看器 -->
+  <div class="sheet tall" id="promptSheet">
+    <div class="grab"></div>
+    <div class="sheethead">
+      <div class="title">Prompt 查看器</div>
+      <span class="badge">6,842 t</span>
+      <button class="iconbtn" data-close aria-label="关闭"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div class="sheetbody">
+      <div class="sect">Token 占比</div>
+      <div class="ratio"><span class="rl">系统</span><span class="rb"><i style="width:6%"></i></span><span class="rv">420 · 6%</span></div>
+      <div class="ratio"><span class="rl">世界书</span><span class="rb"><i style="width:19%"></i></span><span class="rv">1,280 · 19%</span></div>
+      <div class="ratio"><span class="rl">角色</span><span class="rb"><i style="width:9%"></i></span><span class="rv">640 · 9%</span></div>
+      <div class="ratio"><span class="rl">历史</span><span class="rb"><i style="width:57%"></i></span><span class="rv">3,900 · 57%</span></div>
+      <div class="ratio"><span class="rl">输入</span><span class="rb"><i style="width:9%"></i></span><span class="rv">602 · 9%</span></div>
+
+      <div class="sect">最终拼接文本 · 示例</div>
+      <pre class="prompttext">[System]
+你是一个擅长克制叙事的文字角色扮演引擎。
+保持低照度、短句、留白；不替玩家发言。
+
+[World Info · 雾港旧事]
+- 旧码头账房：雨夜仍亮灯，账本从不离手。
+- 十二年前的货：那批货不是从码头走的。
+- 林雾的规矩：先谈价，再谈交情。
+
+[Character · 林雾]
+姓名：林雾
+身份：雾港旧码头账房女掌柜
+语气：短句，先试探，再给台阶。
+
+[Author's Note]
+雨还在下。她提到“十二年前”时，指节在账本边缘停了一瞬。
+
+[History]
+User: 这么晚还开门，老板娘，你等的人不是我吧？
+Char: 等谁不重要。你带了什么货，才重要。
+User: 一桩旧账。有人托我来问问，十二年前那批货去了哪。
+
+[User Input]
+（等待玩家输入）</pre>
+      <button class="btn full" data-toast="演示：已复制完整 Prompt"><svg><use href="#i-code"/></svg>复制 Prompt</button>
+    </div>
+  </div>
+
+  <!-- 对话摘要 -->
+  <div class="sheet" id="summarySheet">
+    <div class="grab"></div>
+    <div class="sheethead">
+      <div class="title">对话摘要</div>
+      <span class="badge">第 12 楼</span>
+      <button class="iconbtn" data-close aria-label="关闭"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div class="sheetbody">
+      <div class="sect">当前摘要</div>
+      <div class="para" style="font-size:13.5px;line-height:1.75">雨夜，玩家带着一只旧箱子进入雾港旧码头账房。林雾表面只谈生意，对“十二年前那批货”的说法有明显停顿。</div>
+      <div class="para" style="font-size:13.5px;line-height:1.75;margin-top:10px">玩家以“受人所托查旧账”试探，林雾没有否认，只要求先坐下并说明是替谁问。当前气氛：克制、试探、灯火很低。</div>
+      <div class="tokenbox" style="margin:14px 0 0">
+        <div class="tb-head"><b>摘要占用</b><span>186 tokens</span></div>
+        <div class="tbar"><i style="width:34%"></i></div>
+        <div class="tb-sub">摘要更新于第 12 楼 · 覆盖 12 楼历史</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 作者注释 -->
+  <div class="sheet" id="authorNoteSheet">
+    <div class="grab"></div>
+    <div class="sheethead">
+      <div class="title">作者注释</div>
+      <button class="iconbtn" data-close aria-label="关闭"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div class="sheetbody">
+      <textarea class="sheetinput" id="anInput" style="min-height:96px;resize:vertical">雨还在下。她说“十二年前”时，指节在账本边缘停了一瞬——那是她少有的破绽。</textarea>
+      <div class="wbfields">
+        <div class="wbfield"><label>插入深度</label><b>4</b></div>
+        <div class="wbfield"><label>插入位置</label><b>历史之后</b></div>
+        <div class="wbfield"><label>角色</label><b>林雾</b></div>
+        <div class="wbfield"><label>Token 预算</label><b>256</b></div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn" data-close>取消</button>
+        <button class="btn primary" data-toast="演示：已保存作者注释">保存注释</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 开场白分支选择 -->
+  <div class="sheet" id="greetingSheet">
+    <div class="grab"></div>
+    <div class="sheethead">
+      <div class="title">选择开场白</div>
+      <button class="iconbtn" data-close aria-label="关闭"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div class="sheetbody">
+      <div class="dgroup">
+        <div class="ditem greetopt sel" data-title="雨夜问价">
+          <span class="radio"></span>
+          <div class="txt"><b>雨夜问价 <span class="tag">默认</span></b><small>雨夜，旧码头账房还亮着灯。你带着一只旧箱子推门而入。</small></div>
+        </div>
+        <div class="ditem greetopt" data-title="旧账重提">
+          <span class="radio"></span>
+          <div class="txt"><b>旧账重提</b><small>十二年前那批货的旧账被人重新翻出，她先开口问你来意。</small></div>
+        </div>
+        <div class="ditem greetopt" data-title="码头来客">
+          <span class="radio"></span>
+          <div class="txt"><b>码头来客</b><small>风停雨歇的清晨，你以过路客的身份敲开账房的门。</small></div>
+        </div>
+      </div>
+      <div style="font-size:11.5px;color:var(--sub);text-align:center;margin-top:8px" id="greetingNote">选择后按该分支新建对话（演示）</div>
+    </div>
+  </div>
+
+  <!-- 对话行操作菜单 -->
+  <div class="actionmenu" id="rowMenu">
+    <div class="amhead">
+      <b id="rowMenuTitle">对话操作</b>
+      <button class="iconbtn" data-close aria-label="关闭"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div class="amgrid">
+      <button class="amitem" data-row-act="pin">置顶</button>
+      <button class="amitem" data-row-act="branch">分支</button>
+      <button class="amitem" data-row-act="export">导出</button>
+      <button class="amitem danger" data-row-act="delete">删除</button>
+    </div>
+  </div>
+
+  <!-- 消息操作菜单 -->
+  <div class="actionmenu" id="msgMenu">
+    <div class="amhead">
+      <b id="msgMenuTitle">消息操作</b>
+      <button class="iconbtn" data-close aria-label="关闭"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div class="amgrid">
+      <button class="amitem" data-msg-act="copy">复制</button>
+      <button class="amitem" data-msg-act="edit">编辑</button>
+      <button class="amitem danger" data-msg-act="delete">删除</button>
+      <button class="amitem" data-msg-act="reroll">重新生成</button>
+      <button class="amitem" data-msg-act="continue">继续生成</button>
+      <button class="amitem" data-msg-act="branch">开分支</button>
+      <button class="amitem" data-msg-act="hide">隐藏</button>
+      <button class="amitem" data-msg-act="fav">收藏</button>
+    </div>
+  </div>
+
+  <div class="mask" id="mask"></div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+(function (global) {
+  'use strict';
+
+  /* ---------- 通用小工具 ---------- */
+  function arr(v) {
+    if (Array.isArray(v)) return v;
+    if (v == null) return [];
+    return [v];
+  }
+  function num(v, d) {
+    if (v == null || v === '') return d;
+    const n = Number(v);
+    return Number.isFinite(n) ? n : d;
+  }
+  function str(v, d) {
+    if (v == null) return d || '';
+    return String(v);
+  }
+
+  /* ---------- 9. 粗略 token 估算 ---------- */
+  function estTokens(text) {
+    if (!text) return 0;
+    const s = String(text);
+    let cjk = 0, other = 0;
+    for (const ch of s) {
+      const c = ch.codePointAt(0);
+      if ((c >= 0x4E00 && c <= 0x9FFF) ||
+          (c >= 0x3400 && c <= 0x4DBF) ||
+          (c >= 0x3000 && c <= 0x303F) ||
+          (c >= 0xFF00 && c <= 0xFFEF) ||
+          (c >= 0xAC00 && c <= 0xD7AF) ||
+          (c >= 0xF900 && c <= 0xFAFF)) {
+        cjk++;
+      } else {
+        other++;
+      }
+    }
+    return Math.ceil(cjk + other / 4);
+  }
+
+  /* ---------- 5. 宏替换 ---------- */
+  function macro(text, ctx) {
+    if (text == null) return '';
+    const char = (ctx && ctx.char) || '';
+    const user = (ctx && ctx.user) || '';
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const time = pad(now.getHours()) + ':' + pad(now.getMinutes());
+    const date = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+    return String(text)
+      .replace(/\{\{char\}\}/gi, () => char)
+      .replace(/\{\{user\}\}/gi, () => user)
+      .replace(/\{\{time\}\}/gi, () => time)
+      .replace(/\{\{date\}\}/gi, () => date);
+  }
+
+  /* ---------- 世界书条目归一化 ---------- */
+  function normalizeEntry(e) {
+    if (!e || typeof e !== 'object') return null;
+    const ext = (e.extensions && typeof e.extensions === 'object') ? e.extensions : {};
+    const keys = arr(e.keys != null ? e.keys : e.key)
+      .filter(k => k != null && String(k).trim() !== '')
+      .map(k => String(k));
+    const secondaryKeys = arr(e.secondary_keys != null ? e.secondary_keys
+                          : e.secondaryKeys != null ? e.secondaryKeys
+                          : e.keysecondary != null ? e.keysecondary
+                          : e.keySecondary)
+      .filter(k => k != null && String(k).trim() !== '')
+      .map(k => String(k));
+
+    const constant = !!e.constant;
+    const enabled = e.enabled !== false && e.disable !== true;
+    const order = num(e.insertion_order != null ? e.insertion_order
+                   : e.order != null ? e.order
+                   : e.priority, 100);
+    const depth = num(ext.depth != null ? ext.depth : e.depth, 4);
+    const position = e.position != null ? e.position
+                    : ext.position != null ? ext.position : 'before_char';
+    const probability = num(e.probability != null ? e.probability
+                          : ext.probability, 100);
+    const rawScan = e.scan_depth != null ? e.scan_depth
+                   : ext.scan_depth != null ? ext.scan_depth : null;
+    const scanDepth = rawScan != null ? num(rawScan, 4) : null;
+    const recursive = !!(e.recursive != null ? e.recursive
+                       : ext.recursive != null ? ext.recursive
+                       : (ext.prevent_recursion === false));
+    const comment = str(e.comment || e.name || e.memo || '');
+    const content = str(e.content != null ? e.content
